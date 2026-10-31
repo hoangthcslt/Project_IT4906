@@ -12,8 +12,13 @@ Usage
 """
 
 import argparse
+import sys
 import time
 from pathlib import Path
+
+# Cho phép chạy "python scripts/pregenerate_maps.py" từ thư mục gốc dự án
+# (nếu không, Python không tìm thấy package src)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.maps.generator import MapGenerator
 

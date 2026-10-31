@@ -24,7 +24,8 @@ Dự án sử dụng thuật toán **NEAT (NeuroEvolution of Augmenting Topologi
 ```
 Project_IT4906/
 ├── configs/                    # Cấu hình NEAT (feedforward & recurrent)
-├── data/maps/                  # Bản đồ pre-generated (train/val/test)
+├── data/maps/                  # Bản đồ đã xử lý (train/val/test, test_barn, test_lehman, manifest.csv)
+├── data/raw/                   # Dữ liệu gốc tải về (BARN, mê cung Lehman) — gitignore
 ├── src/
 │   ├── env/                    # Môi trường Gymnasium 2D
 │   │   ├── kinematics.py       #   Hằng số vật lý & động học vi sai
@@ -33,9 +34,11 @@ Project_IT4906/
 │   │   ├── renderer.py         #   Pygame renderer (human + rgb_array)
 │   │   └── robot_env.py        #   RobotNavEnv chuẩn Gymnasium API
 │   ├── maps/                   # Sinh bản đồ & kiểm định
-│   │   ├── generator.py        #   MapGenerator 4 cấp độ
+│   │   ├── generator.py        #   MapGenerator 4 cấp độ (đã sửa lỗi hạt giống & bẫy chữ U)
 │   │   ├── utrap.py            #   Sinh bẫy chữ U/L
-│   │   └── validator.py        #   A* connectivity + tortuosity
+│   │   ├── validator.py        #   A* connectivity + tortuosity (+ làm mượt đường)
+│   │   ├── map_metrics.py      #   Chỉ số độ khó: τ, khe hẹp nhất, độ sâu bẫy...
+│   │   └── public_maps.py      #   Đọc/chuyển BARN & mê cung Lehman–Stanley
 │   ├── neat_engine/            # Engine tiến hóa
 │   │   ├── evaluator.py        #   Hàm fitness 5 thành phần
 │   │   ├── novelty.py          #   NoveltyArchive + AdaptiveHybridManager
@@ -51,10 +54,14 @@ Project_IT4906/
 │       ├── stats.py            #   Mann-Whitney U + Boxplot
 │       └── run_ablation.py     #   Chạy Ablation M1–M6
 ├── scripts/                    # Entry points
-│   ├── pregenerate_maps.py     #   Sinh 1,300 bản đồ
+│   ├── download_public_data.py #   Tải BARN + mê cung Lehman–Stanley
+│   ├── pregenerate_maps.py     #   Sinh 1,300 bản đồ tự sinh
+│   ├── preprocess_data.py      #   Tiền xử lý + kiểm tra chất lượng dữ liệu
 │   ├── train_neat.py           #   Huấn luyện NEAT
 │   └── visualize.py            #   Replay genome trên Pygame
 ├── brainstorm/                 # Kết quả brainstorm (35 quyết định)
+├── docs/tien_xu_ly_du_lieu.md  # Báo cáo tiền xử lý và kiểm định dữ liệu
+├── reports/data/               # Thống kê + biểu đồ phân bố bộ dữ liệu
 ├── overview.md                 # Tài liệu thiết kế chi tiết
 └── requirements.txt            # Dependencies
 ```
@@ -75,12 +82,26 @@ source venv/bin/activate
 
 pip install -r requirements.txt
 ```
+*Lưu ý:* Với Python 3.14, nếu chưa có bản wheel sẵn của `pygame`, có thể dùng `pip install pygame-ce` (bản thay thế tương thích hoàn toàn).
 
-### 2. Sinh dataset bản đồ
+### 2. Dữ liệu bản đồ
+Bộ bản đồ tiền xử lý chuẩn (**1.602 bản đồ**) đã có sẵn trong `data/maps/`, có thể huấn luyện ngay không cần sinh lại:
+- `data/maps/{train,val,test}/level_k/`: 1.300 bản đồ tự sinh theo 4 cấp độ (train: 1.000, val: 100, test: 200).
+- `data/maps/test_barn/`: 50 bản đồ benchmark BARN (zero-shot test).
+- `data/maps/test_lehman/`: 2 mê cung Lehman & Stanley (bẫy đánh lừa).
+- `data/maps/manifest.csv`: Bảng tra cứu đầy đủ 1.602 bản đồ kèm các chỉ số độ khó.
+
+Nếu muốn tải và tạo lại dataset từ đầu:
 ```bash
+# 2a. Tải dữ liệu công khai (BARN + mê cung)
+python scripts/download_public_data.py
+
+# 2b. Sinh 1.300 bản đồ tự sinh
 python scripts/pregenerate_maps.py --data-dir data/maps
+
+# 2c. Tiền xử lý, kiểm tra chất lượng & sinh báo cáo
+python scripts/preprocess_data.py
 ```
-Tạo ra **1,300 bản đồ** (1,000 train + 100 val + 200 test) chia theo 4 cấp độ khó.
 
 ### 3. Huấn luyện NEAT
 

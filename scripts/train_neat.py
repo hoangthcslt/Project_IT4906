@@ -10,7 +10,11 @@ Usage
 """
 
 import argparse
+import sys
 from pathlib import Path
+
+# Cho phép chạy "python scripts/train_neat.py" trực tiếp từ thư mục gốc
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.neat_engine.runner import NEATRunner
 

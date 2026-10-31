@@ -11,7 +11,12 @@ Usage
 import argparse
 import json
 import pickle
+import sys
 import time
+from pathlib import Path
+
+# Cho phép chạy "python scripts/visualize.py" trực tiếp từ thư mục gốc
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import neat
 import numpy as np

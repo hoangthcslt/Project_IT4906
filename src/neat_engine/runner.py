@@ -198,8 +198,8 @@ class NEATRunner:
         self.history.append(gen_log)
 
         level_str = f"Lv{gen_log['level']}"
-        lambda_str = f"λ={gen_log['lambda']:.2f}" if self.use_novelty else ""
-        promo_str = " ★ PROMOTED!" if promoted else ""
+        lambda_str = f"lambda={gen_log['lambda']:.2f}" if self.use_novelty else ""
+        promo_str = " * PROMOTED!" if promoted else ""
         print(
             f"  Gen {self._gen:4d} | {level_str} | "
             f"Best={best_fit:.3f}  Mean={mean_fit:.3f}  "

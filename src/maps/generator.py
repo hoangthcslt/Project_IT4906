@@ -15,6 +15,14 @@ Level 1 — Empty:     walls only, τ ≈ 1.00
 Level 2 — Sparse:    5–8 scattered blocks/cylinders, τ ∈ [1.05, 1.25]
 Level 3 — Corridors: zig-zag walls with narrow gaps, τ ∈ (1.25, 1.60]
 Level 4 — U-Traps:   1–2 oriented U-traps + scattered, τ > 1.60
+
+Sửa đổi khi làm tiền xử lý dữ liệu (xem docs/tien_xu_ly_du_lieu.md)
+--------------------------------------------------------------------
+1. Hạt giống mỗi lần thử = (level, seed, attempt): hết trùng giữa train/val/test.
+2. Cấp 4: chọn S, G trước rồi mới đặt bẫy chữ U chắn trên trục S→G; độ sâu ≥ độ rộng.
+3. Cấp 4: thêm 3 VẬT CẢN rải rác (code cũ lấy nhầm 3 cạnh của 1 vật cản).
+4. S, G cách vật cản tối thiểu r + 0.2 m như overview §5.1.
+5. Lọc dải τ bằng đường A* đã làm mượt; lưu thêm bộ chỉ số độ khó (map_metrics).
 """
 
 from __future__ import annotations
@@ -26,10 +34,12 @@ from typing import Optional
 
 import numpy as np
 
+from src.env.collision import check_collision
 from src.env.kinematics import ARENA_W, ARENA_H, ROBOT_RADIUS
 from src.env.lidar import arena_wall_segments, circle_to_segments
+from src.maps.map_metrics import compute_map_metrics
 from src.maps.utrap import generate_u_trap
-from src.maps.validator import validate_map
+from src.maps.validator import INFLATION_RADIUS, validate_map
 
 
 # ── Tortuosity thresholds per level ──────────────────────────────────────
@@ -41,6 +51,11 @@ _TAU_RANGES: dict[int, tuple[float, float]] = {
 }
 
 _MIN_SG_DIST: float = 5.0   # minimum Start–Goal Euclidean distance
+_SG_CLEARANCE: float = ROBOT_RADIUS + 0.2   # S, G cách vật cản tối thiểu r + 0.2 m
+
+# Số lần thử tối đa cho mỗi seed. Cấp 3 cần trung bình ~11 lần thử mới đạt dải τ,
+# cấp 4 cần τ > 1.6 nên chỉ ~1.5% lần thử đạt → cho thử nhiều hơn.
+_MAX_RETRIES: dict[int, int] = {1: 50, 2: 50, 3: 100, 4: 600}
 
 
 class MapGenerator:
@@ -59,14 +74,19 @@ class MapGenerator:
         self,
         level: int,
         seed: int,
-        max_retries: int = 50,
+        max_retries: Optional[int] = None,
     ) -> Optional[dict]:
         """Generate and validate a single map.
 
         Returns None if no valid map could be produced within *max_retries*.
         """
+        if max_retries is None:
+            max_retries = _MAX_RETRIES[level]
         for attempt in range(max_retries):
-            rng = np.random.default_rng(seed + attempt * 100_000)
+            # Mỗi bộ (level, seed, attempt) có dòng số ngẫu nhiên riêng.
+            # Cách cũ seed + attempt*100_000 làm lần thử thứ 3 của seed train s
+            # trùng lần thử đầu của seed test 200_000 + s → bản đồ test lọt vào train.
+            rng = np.random.default_rng([level, seed, attempt])
             result = self._try_generate(level, rng, seed)
             if result is not None:
                 return result
@@ -107,6 +127,8 @@ class MapGenerator:
         """Attempt a single generation + validation pass."""
 
         obstacle_segs: list[list[list[float]]] = []
+        start = None
+        goal = None
 
         if level == 1:
             pass  # Empty arena — no internal obstacles
@@ -115,7 +137,13 @@ class MapGenerator:
         elif level == 3:
             obstacle_segs = self._gen_corridors(rng)
         elif level == 4:
-            obstacle_segs = self._gen_utraps(rng)
+            # Chọn S, G trước rồi đặt bẫy chữ U chắn ngay trên trục S→G.
+            # Code cũ hướng bẫy theo S/G tạm (1.5,1.5)→(8.5,8.5) rồi mới rải S, G
+            # ngẫu nhiên nên bẫy hiếm khi chắn đường (chỉ ~1/3 seed sinh được bản đồ).
+            start, goal = self._place_start_goal(rng, self.wall_segs)
+            if start is None:
+                return None
+            obstacle_segs = self._gen_utraps(rng, start, goal)
         else:
             raise ValueError(f"Unknown level: {level}")
 
@@ -128,42 +156,52 @@ class MapGenerator:
         all_segs = np.concatenate([self.wall_segs, obs_arr], axis=0)
 
         # Generate Start / Goal
-        start, goal = self._place_start_goal(rng, all_segs)
         if start is None:
-            return None
+            start, goal = self._place_start_goal(rng, all_segs)
+            if start is None:
+                return None
+        elif not (self._is_clear(start, all_segs) and self._is_clear(goal, all_segs)):
+            return None  # bẫy / vật cản vừa đặt đè quá sát S hoặc G
 
         # Validate with A*
         val = validate_map(all_segs, start, goal)
         if not val["valid"]:
             return None
 
-        tau = val["tortuosity"]
+        # Lọc theo dải τ của cấp: dùng τ trên đường A* đã làm mượt
+        tau = val["tortuosity_smooth"]
         lo, hi = _TAU_RANGES[level]
         if not (lo <= tau <= hi):
             return None
+
+        # Đo đủ bộ chỉ số độ khó (dùng lại kết quả A* ở trên)
+        metrics = compute_map_metrics(all_segs, start, goal, validation=val)
+        optimal_path = metrics.pop("optimal_path")
 
         # Build output dict
         return {
             "map_id": f"lvl{level}_seed_{seed:06d}",
             "difficulty_level": level,
             "seed": seed,
+            "source": "generator",
             "bounds": [self.arena_w, self.arena_h],
             "start": start.tolist(),
             "goal": goal.tolist(),
             "robot_radius": ROBOT_RADIUS,
-            "metrics": {
-                "euclidean_distance": val["euclid"],
-                "optimal_path_length": val["length"],
-                "tortuosity": tau,
-            },
+            "inflation_radius": INFLATION_RADIUS,
+            "metrics": metrics,
+            "optimal_path": optimal_path,
             "segments": all_segs.tolist(),
         }
 
     # ── Level 2: Sparse ──────────────────────────────────────────────
 
-    def _gen_sparse(self, rng: np.random.Generator) -> list:
+    def _gen_sparse(
+        self, rng: np.random.Generator, n_obstacles: Optional[int] = None,
+    ) -> list:
         segs = []
-        n_obstacles = rng.integers(5, 9)
+        if n_obstacles is None:
+            n_obstacles = rng.integers(5, 9)
         for _ in range(n_obstacles):
             if rng.random() < 0.5:
                 # Rectangle
@@ -200,26 +238,26 @@ class MapGenerator:
 
     # ── Level 4: U-Traps ─────────────────────────────────────────────
 
-    def _gen_utraps(self, rng: np.random.Generator) -> list:
+    def _gen_utraps(
+        self, rng: np.random.Generator, start: np.ndarray, goal: np.ndarray,
+    ) -> list:
         segs = []
-        # Use a temporary S/G to orient the trap
-        s_tmp = np.array([1.5, 1.5])
-        g_tmp = np.array([8.5, 8.5])
-
+        # Bẫy hướng theo đúng trục Start → Goal của bản đồ này
         n_traps = rng.integers(1, 3)
         for i in range(n_traps):
             ratio = rng.uniform(0.35, 0.65)
             width = rng.uniform(1.5, 2.5)
-            depth = rng.uniform(1.5, 2.5)
+            # Decision #22: độ sâu >= độ rộng (Depth / Width >= 1.0)
+            depth = rng.uniform(width, 2.5)
             trap = generate_u_trap(
-                s_tmp, g_tmp,
+                start, goal,
                 trap_width=width, trap_depth=depth,
                 position_ratio=ratio,
             )
             segs.extend(trap)
 
-        # Add some scattered obstacles too
-        segs.extend(self._gen_sparse(rng)[:3])
+        # Thêm 3 vật cản rải rác (code cũ dùng [:3] nên chỉ lấy 3 CẠNH của 1 vật cản)
+        segs.extend(self._gen_sparse(rng, n_obstacles=3))
         return segs
 
     # ── Helpers ───────────────────────────────────────────────────────
@@ -248,10 +286,14 @@ class MapGenerator:
             g = rng.uniform(margin, [self.arena_w - margin, self.arena_h - margin])
             if np.linalg.norm(s - g) < _MIN_SG_DIST:
                 continue
-            from src.env.collision import check_collision
-            if check_collision(s, segments, ROBOT_RADIUS):
+            if not self._is_clear(s, segments):
                 continue
-            if check_collision(g, segments, ROBOT_RADIUS):
+            if not self._is_clear(g, segments):
                 continue
             return s, g
         return None, None
+
+    @staticmethod
+    def _is_clear(p: np.ndarray, segments: np.ndarray) -> bool:
+        """True nếu điểm p cách mọi đoạn vật cản hơn r + 0.2 m (overview §5.1)."""
+        return not check_collision(p, segments, _SG_CLEARANCE)

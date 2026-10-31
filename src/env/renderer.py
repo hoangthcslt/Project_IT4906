@@ -158,8 +158,10 @@ class Renderer:
     #  Cleanup                                                             #
     # ------------------------------------------------------------------ #
     def close(self):
-        _ensure_pygame()
         if self._window is not None:
+            # Chỉ cần pygame khi đã mở cửa sổ (render_mode="human"); không vẽ thì
+            # không import, để chạy huấn luyện / kiểm tra dữ liệu không cần pygame
+            _ensure_pygame()
             _pygame.display.quit()
             _pygame.quit()
             self._window = None

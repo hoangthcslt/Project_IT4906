@@ -109,7 +109,7 @@ class RobotNavEnv(gym.Env):
         super().reset(seed=seed)
 
         self.pos = self.start_pos.copy()
-        self.theta = 0.0
+        self.theta = float(self.map_data.get("start_heading", 0.0))
         self.step_count = 0
         self.spin_count = 0
         self.trajectory = [self.pos.copy()]

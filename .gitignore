@@ -1,0 +1,17 @@
+# Môi trường ảo
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Dữ liệu gốc tải về (~170 MB) — tải lại bằng: python scripts/download_public_data.py
+data/raw/
+
+# Repo clone của thành viên
+repo_data_quoc_anh/
+
+# Kết quả huấn luyện
+output/
