@@ -187,6 +187,7 @@ Giao thức chuẩn: `150 cá thể × 150 thế hệ × 8 bản đồ = 180.000
 - [docs/tien_xu_ly_du_lieu.md](docs/tien_xu_ly_du_lieu.md) — Quy trình tiền xử lý & kiểm định 1.602 bản đồ
 - [docs/sua_loi_code.md](docs/sua_loi_code.md) & [docs/sua_cau_hinh_NEAT_GA.md](docs/sua_cau_hinh_NEAT_GA.md) — Chi tiết các lỗi L01–L34 và tinh chỉnh cấu hình
 - [docs/benchmark_sau_sua_loi.md](docs/benchmark_sau_sua_loi.md) & [docs/benchmark/statistical_report_10seeds.md](docs/benchmark/statistical_report_10seeds.md) — Kết quả benchmark đợt 5 & mở rộng 10 seeds
+- [docs/bao_cao_chung_nhom3.md](docs/bao_cao_chung_nhom3.md) & [docs/Slide_BaoCao_TienDo_Nhom3_HUST.pptx](docs/Slide_BaoCao_TienDo_Nhom3_HUST.pptx) — Báo cáo kỹ thuật chi tiết & Slide báo cáo tiến độ hợp nhất Nhóm 3 (template HUST, 16 slides kèm Speaker Notes)
 - [docs/bao_cao_tong_hop_va_bao_ve.md](docs/bao_cao_tong_hop_va_bao_ve.md) — Báo cáo tổng hợp, Failure Analysis 3 ca lỗi, dàn ý 14 Slide + 5 Backup Slides & 8 Q&A bảo vệ
 - [docs/huong_dan_demo_vscode.md](docs/huong_dan_demo_vscode.md) — Hướng dẫn chạy demo trực quan trong VS Code
 
