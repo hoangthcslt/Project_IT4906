@@ -1,5 +1,5 @@
 {
-  "thoi_diem_chay": "2026-10-27T14:48:56",
+  "thoi_diem_chay": "2026-11-27T20:14:17",
   "robot_radius": 0.25,
   "inflation_radius": 0.3,
   "ban_do_tu_sinh": {
@@ -93,16 +93,6 @@
     ]
   },
   "lehman_stanley": {
-    "lehman_medium_maze": {
-      "maze_size_m": [
-        9.062,
-        4.062
-      ],
-      "tortuosity": 1.1292,
-      "optimal_path_length": 8.9054,
-      "bottleneck_clearance": 0.3933,
-      "trap_depth": 0.6139
-    },
     "lehman_hard_maze": {
       "maze_size_m": [
         6.094,
@@ -112,6 +102,16 @@
       "optimal_path_length": 15.0081,
       "bottleneck_clearance": 0.3719,
       "trap_depth": 2.8254
+    },
+    "lehman_medium_maze": {
+      "maze_size_m": [
+        9.062,
+        4.062
+      ],
+      "tortuosity": 1.1292,
+      "optimal_path_length": 8.9054,
+      "bottleneck_clearance": 0.3933,
+      "trap_depth": 0.6139
     }
   },
   "chi_so_theo_nhom": {
@@ -186,34 +186,34 @@
     "Cấp 3": {
       "n": 325,
       "tortuosity": {
-        "min": 1.251,
-        "median": 1.41,
-        "max": 1.599
+        "min": 1.25,
+        "median": 1.404,
+        "max": 1.598
       },
       "optimal_path_length": {
-        "min": 6.438,
-        "median": 9.545,
-        "max": 16.539
+        "min": 6.485,
+        "median": 9.694,
+        "max": 16.76
       },
       "bottleneck_clearance": {
-        "min": 0.3,
-        "median": 0.583,
-        "max": 1.375
+        "min": 0.303,
+        "median": 0.594,
+        "max": 1.361
       },
       "mean_path_clearance": {
-        "min": 0.387,
-        "median": 0.79,
-        "max": 1.457
+        "min": 0.43,
+        "median": 0.773,
+        "max": 1.367
       },
       "trap_depth": {
         "min": 0.0,
-        "median": 1.519,
-        "max": 7.086
+        "median": 1.241,
+        "max": 6.995
       },
       "n_segments": {
-        "min": 7.0,
-        "median": 8.0,
-        "max": 9.0
+        "min": 16.0,
+        "median": 20.0,
+        "max": 24.0
       },
       "ti_le_robot_tham_lam_bi_ket": 0.975
     },

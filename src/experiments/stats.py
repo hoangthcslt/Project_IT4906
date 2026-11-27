@@ -98,8 +98,8 @@ def plot_boxplot(
     df = pd.DataFrame({"Method": labels, metric_name: data})
 
     sns.boxplot(
-        data=df, x="Method", y=metric_name,
-        palette="Set2", showmeans=True,
+        data=df, x="Method", y=metric_name, hue="Method",
+        palette="Set2", legend=False, showmeans=True,
         meanprops={"marker": "D", "markerfacecolor": "red", "markersize": 6},
         ax=ax,
     )

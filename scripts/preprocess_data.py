@@ -106,6 +106,10 @@ def main():
     parser.add_argument("--raw-dir", type=str, default="data/raw")
     parser.add_argument("--data-dir", type=str, default="data/maps")
     parser.add_argument("--report-dir", type=str, default="reports/data")
+    parser.add_argument(
+        "--from-existing", action="store_true",
+        help="Dùng lại JSON đã có trong data/maps (không cần data/raw) để cập nhật manifest, summary.json và hình",
+    )
     args = parser.parse_args()
 
     raw_dir = Path(args.raw_dir)
@@ -117,11 +121,32 @@ def main():
     t0 = time.time()
 
     # [1] + [2] Dữ liệu công khai
-    barn_maps, barn_dropped = process_barn(raw_dir, data_dir)
-    lehman_maps = process_lehman(raw_dir, data_dir)
+    if args.from_existing:
+        print("[1+2] Nạp lại BARN và Lehman từ data/maps (chế độ --from-existing)")
+        barn_maps = [json.loads(fp.read_text(encoding="utf-8")) for fp in sorted((data_dir / "barn_all").glob("*.json"))]
+        barn_dropped: list[int] = []
+        lehman_maps = [json.loads(fp.read_text(encoding="utf-8")) for fp in sorted((data_dir / "test_lehman").glob("*.json"))]
+        print(f"  BARN: {len(barn_maps)} bản đồ; Lehman: {len(lehman_maps)} bản đồ")
+    else:
+        barn_maps, barn_dropped = process_barn(raw_dir, data_dir)
+        lehman_maps = process_lehman(raw_dir, data_dir)
 
     # [3] Kiểm tra bộ bản đồ tự sinh
-    gen_maps, gen_rows = audit_generated_maps(data_dir)
+    if args.from_existing:
+        print("[3] Nạp bộ bản đồ tự sinh từ data/maps (giữ nguyên metrics đã tính)")
+        gen_maps, gen_rows = [], []
+        for split in SPLITS:
+            for level in LEVELS:
+                folder = data_dir / split / f"level_{level}"
+                files = sorted(folder.glob("*.json"))
+                for fp in files:
+                    m = json.loads(fp.read_text(encoding="utf-8"))
+                    m["split"] = split
+                    gen_maps.append(m)
+                    gen_rows.append(make_row(m, split, fp, []))
+                print(f"  {split}/level_{level}: {len(files)} bản đồ")
+    else:
+        gen_maps, gen_rows = audit_generated_maps(data_dir)
 
     # Gom tất cả thành các dòng của manifest
     rows = list(gen_rows)

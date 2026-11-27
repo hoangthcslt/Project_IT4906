@@ -2,20 +2,21 @@
 
 > **Học phần**: Tính toán tiến hóa (Evolutionary Computation) — IT4906  
 > **Đề tài**: Điều hướng robot tự hành trong môi trường có vật cản bằng Neuroevolution (NEAT)  
-> **Tác giả**: Nguyễn Đình Hoàng (MSSV: 20235086) — Nhóm 3
+> **Nhóm 3**: Nguyễn Đình Hoàng (MSSV: 20235086) & thành viên nhóm
 
 ---
 
 ## 📋 Mô tả dự án
 
-Dự án sử dụng thuật toán **NEAT (NeuroEvolution of Augmenting Topologies)** để tiến hóa bộ điều khiển mạng nơ-ron cho robot vi sai 2 bánh, điều hướng tự động trong không gian 2D 10m × 10m có vật cản tĩnh.
+Dự án sử dụng thuật toán **NEAT (NeuroEvolution of Augmenting Topologies)** để tiến hóa đồng thời cấu trúc mạng nơ-ron (topology) và trọng số (weights) cho bộ điều khiển robot vi sai 2 bánh, điều hướng tự động trong không gian 2D $10\text{ m} \times 10\text{ m}$ có vật cản tĩnh chỉ từ cảm biến LiDAR cục bộ 12 tia và hướng tương đối tới đích.
 
 ### Đặc điểm nổi bật
-- **Tiến hóa đồng thời** cả cấu trúc mạng (topology) và trọng số (weights)
-- **Novelty Search** lai ghép thích nghi (Adaptive Hybrid) giải quyết bẫy chữ U (deceptive fitness)
-- **Curriculum Learning** 4 cấp độ khó (Empty → Sparse → Corridors → U-Traps)
-- **7 Baselines** đối chuẩn + Ablation Study 6 cấu hình (M1–M6)
-- Kiểm định thống kê nghiêm ngặt (Mann-Whitney U + Bonferroni correction)
+- **Tiến hóa cấu trúc tối giản (NEAT)** với `neat-python==2.0.0`, hỗ trợ cả Feedforward & Recurrent.
+- **Geodesic Fitness Shaping (L26):** đo tiến độ theo khoảng cách đường đi thật (Dijkstra trên lưới 5 cm, lưu đệm `.npy`), kèm cờ `--progress euclid` để đối chứng bẫy đánh lừa.
+- **Novelty Search lai ghép thích nghi (L03, L06–L09):** descriptor $2K$ chiều trên tập probe cố định, thang chuẩn hóa cố định, cửa sổ stagnation 5 thế hệ + chế độ Pure Novelty ($\lambda = 0$).
+- **Curriculum Learning & Lịch học đều (L05, L10, L34):** trộn 50% cấp cũ chống quên, giới hạn thế hệ/cấp để chắc chắn lên Cấp 4, cùng lịch `UniformSchedule` dùng chung cho NEAT và GA.
+- **Đánh giá song song & tái lập 100% (L13, L14):** `multiprocessing.Pool` (spawn trên Windows) + seed thống nhất.
+- **Kiểm định thống kê 10 seeds:** Mann-Whitney U + Bonferroni + Holm-Bonferroni + Permutation Test + Boxplots.
 
 ---
 
@@ -23,47 +24,49 @@ Dự án sử dụng thuật toán **NEAT (NeuroEvolution of Augmenting Topologi
 
 ```
 Project_IT4906/
-├── configs/                    # Cấu hình NEAT (feedforward & recurrent)
-├── data/maps/                  # Bản đồ đã xử lý (train/val/test, test_barn, test_lehman, manifest.csv)
-├── data/raw/                   # Dữ liệu gốc tải về (BARN, mê cung Lehman) — gitignore
+├── configs/                        # Cấu hình NEAT đã sửa cho neat-python==2.0.0
+│   ├── neat_feedforward.ini
+│   └── neat_recurrent.ini
+├── data/maps/                      # 1.602 bản đồ chuẩn (tường Cấp 3 dày 0.20 m + manifest.csv)
+│   ├── train/ val/ test/           #   1.300 bản đồ tự sinh (4 cấp độ khó)
+│   ├── barn_all/ test_barn/        #   300 bản đồ BARN (50 bản đồ zero-shot test)
+│   └── test_lehman/                #   2 mê cung Lehman & Stanley
+├── demo/                           # Champion NEAT M6 dựng sẵn + config cho demo trực tiếp
 ├── src/
-│   ├── env/                    # Môi trường Gymnasium 2D
-│   │   ├── kinematics.py       #   Hằng số vật lý & động học vi sai
-│   │   ├── lidar.py            #   LiDAR 12 tia vectorised ray-casting
-│   │   ├── collision.py        #   Phát hiện va chạm point-to-segment
-│   │   ├── renderer.py         #   Pygame renderer (human + rgb_array)
-│   │   └── robot_env.py        #   RobotNavEnv chuẩn Gymnasium API
-│   ├── maps/                   # Sinh bản đồ & kiểm định
-│   │   ├── generator.py        #   MapGenerator 4 cấp độ (đã sửa lỗi hạt giống & bẫy chữ U)
-│   │   ├── utrap.py            #   Sinh bẫy chữ U/L
-│   │   ├── validator.py        #   A* connectivity + tortuosity (+ làm mượt đường)
-│   │   ├── map_metrics.py      #   Chỉ số độ khó: τ, khe hẹp nhất, độ sâu bẫy...
-│   │   └── public_maps.py      #   Đọc/chuyển BARN & mê cung Lehman–Stanley
-│   ├── neat_engine/            # Engine tiến hóa
-│   │   ├── evaluator.py        #   Hàm fitness 5 thành phần
-│   │   ├── novelty.py          #   NoveltyArchive + AdaptiveHybridManager
-│   │   ├── curriculum.py       #   Quản lý thăng cấp độ khó
-│   │   └── runner.py           #   Vòng lặp tiến hóa chính (orchestrator)
-│   ├── baselines/              # Phương pháp đối chuẩn
-│   │   ├── fixed_ga.py         #   B1/B2: Fixed MLP + GA
-│   │   ├── random_search.py    #   B3: Tìm kiếm ngẫu nhiên
-│   │   ├── rule_based.py       #   B4: Điều khiển phản xạ
-│   │   └── apf.py              #   B5: Trường thế nhân tạo
-│   └── experiments/            # Thực nghiệm & thống kê
-│       ├── metrics.py          #   SR, SPL, MTT, Collision Rate
-│       ├── stats.py            #   Mann-Whitney U + Boxplot
-│       └── run_ablation.py     #   Chạy Ablation M1–M6
-├── scripts/                    # Entry points
-│   ├── download_public_data.py #   Tải BARN + mê cung Lehman–Stanley
-│   ├── pregenerate_maps.py     #   Sinh 1,300 bản đồ tự sinh
-│   ├── preprocess_data.py      #   Tiền xử lý + kiểm tra chất lượng dữ liệu
-│   ├── train_neat.py           #   Huấn luyện NEAT
-│   └── visualize.py            #   Replay genome trên Pygame
-├── brainstorm/                 # Kết quả brainstorm (35 quyết định)
-├── docs/tien_xu_ly_du_lieu.md  # Báo cáo tiền xử lý và kiểm định dữ liệu
-├── reports/data/               # Thống kê + biểu đồ phân bố bộ dữ liệu
-├── overview.md                 # Tài liệu thiết kế chi tiết
-└── requirements.txt            # Dependencies
+│   ├── console.py                  # Đảm bảo stdout UTF-8 trên Windows
+│   ├── visual_report.py            # Xuất ảnh bảng, biểu đồ và trang HTML báo cáo
+│   ├── env/                        # Môi trường Gymnasium 2D
+│   │   ├── kinematics.py           #   Động học vi sai 2 bánh
+│   │   ├── lidar.py                #   LiDAR 12 tia vectorised ray-casting
+│   │   ├── collision.py            #   Va chạm point-to-segment
+│   │   ├── geodesic.py             #   Trường khoảng cách đường đi thật Dijkstra + cache
+│   │   ├── renderer.py             #   Pygame renderer (human + rgb_array)
+│   │   └── robot_env.py            #   RobotNavEnv chuẩn Gymnasium (L20, L26)
+│   ├── maps/                       # Sinh bản đồ, kiểm định A*, chỉ số độ khó, BARN/Lehman
+│   ├── neat_engine/                # Engine tiến hóa NEAT
+│   │   ├── evaluator.py            #   Fitness geodesic / euclid
+│   │   ├── novelty.py              #   NoveltyArchive + AdaptiveHybridManager
+│   │   ├── curriculum.py           #   CurriculumManager + UniformSchedule
+│   │   ├── neat_fixes.py           #   unify_initial_hidden_keys, ValidationChampion
+│   │   ├── parallel.py             #   ParallelEvaluator dùng chung NEAT & Baselines
+│   │   └── runner.py               #   NEATRunner (chọn champion trên 100 map val)
+│   ├── baselines/                  # B1/B2 (FixedMLP+GA), B3 (Random), B4 (Rule), B5 (APF)
+│   └── experiments/                # evaluation.py, metrics.py, stats.py, run_ablation.py
+├── scripts/
+│   ├── demo.py                     # Demo trực quan tương tác trên Pygame
+│   ├── train_neat.py               # Huấn luyện NEAT (mặc định Geodesic, đa luồng)
+│   ├── evaluate.py                 # Chấm NEAT / GA / Rule / APF trên 6 tập test + HTML/PNG
+│   ├── run_baselines.py            # Huấn luyện & chấm B1–B5 theo cùng giao thức NEAT
+│   ├── summarize_results.py        # Gộp nhiều seed, Mann-Whitney U & Boxplot
+│   ├── plot_benchmark.py           # Vẽ biểu đồ cột nhóm, bảng nhiệt PNG & HTML
+│   ├── run_10seeds_batch.py        # Batch chạy bổ sung 10 seeds (hỗ trợ resume)
+│   ├── analyze_10seeds.py          # Tổng hợp & kiểm định thống kê 10 seeds
+│   ├── visualize.py                # Replay 1 genome trên 1 bản đồ
+│   └── download_public_data.py / pregenerate_maps.py / preprocess_data.py
+├── tests/                          # test_fixes.py (14 unit tests) & test_reproducible.py
+├── docs/                           # Báo cáo dữ liệu, sửa lỗi, hướng dẫn demo & benchmark/
+├── reports/data/                   # Thống kê & 5 biểu đồ phân bố bộ dữ liệu bản đồ
+└── brainstorm/                     # 35 quyết định thiết kế ban đầu
 ```
 
 ---
@@ -76,111 +79,108 @@ python -m venv venv
 
 # Windows
 venv\Scripts\activate
-
 # Linux/macOS
 source venv/bin/activate
 
 pip install -r requirements.txt
 ```
-*Lưu ý:* Với Python 3.14, nếu chưa có bản wheel sẵn của `pygame`, có thể dùng `pip install pygame-ce` (bản thay thế tương thích hoàn toàn).
 
-### 2. Dữ liệu bản đồ
-Bộ bản đồ tiền xử lý chuẩn (**1.602 bản đồ**) đã có sẵn trong `data/maps/`, có thể huấn luyện ngay không cần sinh lại:
-- `data/maps/{train,val,test}/level_k/`: 1.300 bản đồ tự sinh theo 4 cấp độ (train: 1.000, val: 100, test: 200).
-- `data/maps/test_barn/`: 50 bản đồ benchmark BARN (zero-shot test).
-- `data/maps/test_lehman/`: 2 mê cung Lehman & Stanley (bẫy đánh lừa).
-- `data/maps/manifest.csv`: Bảng tra cứu đầy đủ 1.602 bản đồ kèm các chỉ số độ khó.
-
-Nếu muốn tải và tạo lại dataset từ đầu:
+### 2. Chạy kiểm thử tự động & Demo trực quan ngay
 ```bash
-# 2a. Tải dữ liệu công khai (BARN + mê cung)
-python scripts/download_public_data.py
+# Kiểm thử toàn bộ các lỗi đã sửa (14/14) và tính tái lập đa luồng
+python tests/test_fixes.py
+python tests/test_reproducible.py
 
-# 2b. Sinh 1.300 bản đồ tự sinh
-python scripts/pregenerate_maps.py --data-dir data/maps
-
-# 2c. Tiền xử lý, kiểm tra chất lượng & sinh báo cáo
-python scripts/preprocess_data.py
+# Demo trực quan champion NEAT M6 dựng sẵn
+python scripts/demo.py
 ```
 
-### 3. Huấn luyện NEAT
-
+### 3. Huấn luyện & Đánh giá NEAT
 ```bash
-# Mô hình đề xuất đầy đủ (M6): Recurrent + Novelty + Curriculum
+# Mô hình đầy đủ (M6): Recurrent + Hybrid Novelty + Curriculum (180.000 lượt)
 python scripts/train_neat.py \
     --config configs/neat_recurrent.ini \
-    --recurrent --novelty --curriculum \
-    --generations 300
+    --novelty --curriculum \
+    --generations 150 --maps-per-eval 8 --seed 0 --workers 8
 
-# Cấu hình cơ bản (M1): Feedforward, không Novelty, không Curriculum
+# Mốc chuẩn R0 (Recurrent + Geodesic + Học đều 4 cấp, không Novelty)
 python scripts/train_neat.py \
-    --config configs/neat_feedforward.ini \
-    --no-recurrent --no-novelty --no-curriculum
+    --config configs/neat_recurrent.ini \
+    --no-novelty --no-curriculum \
+    --generations 150 --maps-per-eval 8 --seed 0 --workers 8
+
+# Đối chứng hàm fitness Euclid (--progress euclid)
+python scripts/train_neat.py \
+    --config configs/neat_recurrent.ini \
+    --no-novelty --no-curriculum --progress euclid \
+    --generations 150 --seed 0 --workers 8
+
+# Chấm champion trên toàn bộ 6 tập test (252 bản đồ) + xuất bảng PNG/HTML
+python scripts/evaluate.py --run-dir output/train --workers 8
 ```
 
-### 4. Xem kết quả
+### 4. Chạy Baselines (B1–B5), Ablation (M1–M6) & Thống kê 10 seeds
 ```bash
-python scripts/visualize.py \
-    --genome output/train/winner_genome.pkl \
-    --map data/maps/test/level_4/map_200050.json
+# Baselines học (GA B1, GA B2, Random B3) và không học (Rule B4, APF B5)
+python scripts/run_baselines.py --baseline ga_b1 --seed 0 --generations 150 --workers 8
+python scripts/run_baselines.py --baseline rule --workers 8
+python scripts/run_baselines.py --baseline apf --workers 8
+
+# Ablation Study M1–M6
+python src/experiments/run_ablation.py --models M1,M4,M6 --seeds 3 --generations 150 --workers 8
+
+# Chạy batch bổ sung 10 seeds (có resume) & xuất báo cáo kiểm định thống kê
+python scripts/run_10seeds_batch.py --parallel-jobs 2 --workers-per-job 8
+python scripts/analyze_10seeds.py
 ```
 
-### 5. Chạy Ablation Study (10 seeds × 6 cấu hình)
+### 5. Tái tạo hoặc cập nhật báo cáo bộ bản đồ (tùy chọn)
+Bộ **1.602 bản đồ** (đã cập nhật 325 bản đồ Cấp 3 tường dày `0,20 m`) đã có sẵn trong `data/maps/`. Nếu cần sinh lại Cấp 3 hoặc cập nhật báo cáo dữ liệu:
 ```bash
-python src/experiments/run_ablation.py
+python scripts/pregenerate_maps.py --levels 3
+python scripts/preprocess_data.py --from-existing
 ```
+
+---
+
+## 📊 Tóm tắt kết quả Benchmark 10 Seeds
+
+Giao thức chuẩn: `150 cá thể × 150 thế hệ × 8 bản đồ = 180.000 lượt đánh giá/seed`, fitness Geodesic (L26), tường Cấp 3 dày `0,20 m` (L27), chọn champion trên 100 bản đồ validation (L02). Xem đầy đủ kiểm định Mann-Whitney U, Holm-Bonferroni, Permutation Test và biểu đồ tại [docs/benchmark/statistical_report_10seeds.md](docs/benchmark/statistical_report_10seeds.md) và [docs/benchmark/benchmark_10seeds_SR.html](docs/benchmark/benchmark_10seeds_SR.html).
+
+| Phương pháp | $n$ | Cấp 1 | Cấp 2 | Cấp 3 | Cấp 4 | BARN | TB Cấp 1–4 (Median [IQR]) | TB Cấp 1–4 (Mean ± SD) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **R0** (NEAT, Uniform) | 10 | 98.0% | **75.0%** | 18.0% | 10.0% | **21.0%** | 50.5% [49–54] | 51.7% ± 6.8% |
+| **M6** (NEAT Full) | 10 | 97.0% | 57.0% | 18.0% | 19.0% | 17.0% | 45.2% [44–49] | 47.8% ± 7.7% |
+| **GA B1** (MLP 15-8-2) | 10 | 96.0% | 66.0% | **30.0%** | **45.0%** | 13.0% | **56.5%** [55–63] | **58.1% ± 6.6%** |
+| **Rule B4** (Phản xạ) | 1 | 100.0% | 44.0% | 10.0% | 2.0% | 20.0% | 39.0% | 39.0% |
+| **APF B5** (Trường thế) | 1 | 100.0% | 38.0% | 0.0% | 0.0% | 34.0% | 34.5% | 34.5% |
+
+- **Trên phân phối trong miền (Cấp 4 & TB 1–4):** `GA B1` cao hơn có ý nghĩa thống kê so với `R0` ($p_{\text{Holm}} = 0{,}0044$ ở Cấp 4; $p_{\text{Holm}} = 0{,}0462$ ở TB 1–4) và `M6` ($p_{\text{Holm}} = 0{,}0194$ ở TB 1–4).
+- **Trên tổng quát hóa Zero-Shot (BARN) & độ gọn mạng:** `R0` (NEAT) vượt `GA B1` **+8 điểm %** (21.0% vs 13.0%, $p_{\text{MWU}} = 0{,}0478$, $p_{\text{Perm}} = 0{,}0447$) với cấu trúc chỉ **~4 nút, 14.5 kết nối** (gọn hơn ~9 lần so với 146 tham số cố định của `GA B1`).
 
 ---
 
 ## 📐 Thông số kỹ thuật chính
 
 | Thông số | Giá trị |
-|:---|:---|
-| Kích thước arena | 10 m × 10 m |
-| Bán kính robot | 0.25 m |
-| Khoảng cách trục bánh (L) | 0.40 m |
-| Vận tốc tối đa | 0.50 m/s |
-| Bước thời gian (Δt) | 0.10 s |
+| :--- | :--- |
+| Kích thước arena | $10\text{ m} \times 10\text{ m}$ |
+| Bán kính robot / Khoảng cách trục bánh ($L$) | $0{,}25\text{ m}$ / $0{,}40\text{ m}$ |
+| Vận tốc tối đa / Bước thời gian ($\Delta t$) | $0{,}50\text{ m/s}$ / $0{,}10\text{ s}$ |
 | Số bước tối đa / episode | 500 (50 giây) |
-| Số tia LiDAR | 12 (360°, tầm 3.0 m) |
-| Observation space | 15-D liên tục |
-| Action space | 2-D liên tục [-1, 1]² |
-| Population size | 150 |
-| Số thế hệ tối đa | 300 |
+| Cảm biến & Observation space | 12 tia LiDAR ($360^\circ$, tầm $3{,}0\text{ m}$) + 3 chiều mục tiêu = **15-D** |
+| Action space | 2-D liên tục $[-1, 1]^2$ (vận tốc 2 bánh) |
+| Quần thể / Ngân sách chuẩn | 150 cá thể × 150 thế hệ × 8 bản đồ = **180.000 lượt đánh giá** |
 
 ---
 
-## 🧪 Thiết kế thực nghiệm
+## 📚 Tài liệu trong dự án
 
-### Ma trận Ablation Study
-| Mã | Kiến trúc | Tìm kiếm | Curriculum | Mục tiêu |
-|:---:|:---:|:---:|:---:|:---|
-| M1 | FF | Distance | ✗ | Sàn đối chứng |
-| M2 | Recurrent | Distance | ✓ | Vai trò bộ nhớ |
-| M3 | FF | Hybrid Novelty | ✓ | Vai trò Novelty |
-| M4 | Recurrent | Pure Novelty | ✓ | Hybrid vs Pure |
-| M5 | Recurrent | Hybrid Novelty | ✗ | Vai trò Curriculum |
-| **M6** | **Recurrent** | **Hybrid Novelty** | **✓** | **Mô hình đề xuất** |
-
-### Baselines đối chuẩn
-- **B1**: Fixed MLP 1×8 + GA
-- **B2**: Fixed MLP 2×16-8 + GA
-- **B3**: Random Search
-- **B4**: Heuristic Rule-based
-- **B5**: Artificial Potential Field (APF)
-- **B6**: A* + DWA (Oracle — có bản đồ toàn cục)
-- **B7**: Deep RL PPO/SAC (tùy chọn nâng cao)
-
----
-
-## 📚 Tham khảo
-
-- Stanley, K.O. & Miikkulainen, R. (2002). *Evolving Neural Networks through Augmenting Topologies*. Evolutionary Computation.
-- Lehman, J. & Stanley, K.O. (2011). *Abandoning Objectives: Evolution through the Search for Novelty Alone*. Evolutionary Computation.
-- Anderson, P. et al. (2018). *On Evaluation of Embodied Navigation Agents*. arXiv:1807.06757.
-
----
+- [docs/tien_xu_ly_du_lieu.md](docs/tien_xu_ly_du_lieu.md) — Quy trình tiền xử lý & kiểm định 1.602 bản đồ
+- [docs/sua_loi_code.md](docs/sua_loi_code.md) & [docs/sua_cau_hinh_NEAT_GA.md](docs/sua_cau_hinh_NEAT_GA.md) — Chi tiết các lỗi L01–L34 và tinh chỉnh cấu hình
+- [docs/benchmark_sau_sua_loi.md](docs/benchmark_sau_sua_loi.md) & [docs/benchmark/statistical_report_10seeds.md](docs/benchmark/statistical_report_10seeds.md) — Kết quả benchmark đợt 5 & mở rộng 10 seeds
+- [docs/huong_dan_demo_vscode.md](docs/huong_dan_demo_vscode.md) — Hướng dẫn chạy demo trực quan trong VS Code
 
 ## 📄 Giấy phép
 
-Dự án phục vụ mục đích học tập tại trường Đại học Bách khoa Hà Nội.
+Dự án phục vụ mục đích học tập tại Đại học Bách khoa Hà Nội.

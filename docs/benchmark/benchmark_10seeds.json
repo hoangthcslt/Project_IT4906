@@ -1,0 +1,1318 @@
+{
+  "metric": "SR",
+  "metric_name": "Tỉ lệ thành công (SR)",
+  "unit": "tỉ lệ 0–1 như test_results.json; biểu đồ và bảng nhân 100 thành %",
+  "sets": [
+    "test/level_1",
+    "test/level_2",
+    "test/level_3",
+    "test/level_4",
+    "test_barn",
+    "mean_levels_1_4"
+  ],
+  "set_labels": {
+    "test/level_1": "Cấp 1",
+    "test/level_2": "Cấp 2",
+    "test/level_3": "Cấp 3",
+    "test/level_4": "Cấp 4",
+    "test_barn": "BARN",
+    "mean_levels_1_4": "TB cấp 1–4"
+  },
+  "method_order": [
+    "R0",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "GA B1",
+    "GA B2",
+    "Rule B4",
+    "APF B5"
+  ],
+  "methods": {
+    "R0": {
+      "dir": "output/bench_10seeds/R0",
+      "seeds": [
+        "seed_0",
+        "seed_1",
+        "seed_2",
+        "seed_3",
+        "seed_4",
+        "seed_5",
+        "seed_6",
+        "seed_7",
+        "seed_8",
+        "seed_9"
+      ],
+      "color": "#2a78d6",
+      "hatch": null,
+      "sets": {
+        "test/level_1": {
+          "mean": 0.974,
+          "median": 0.98,
+          "q1": 0.96,
+          "q3": 0.98,
+          "std": 0.018973665961010293,
+          "min": 0.94,
+          "max": 1.0,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.98,
+            "seed_1": 0.94,
+            "seed_2": 0.98,
+            "seed_3": 0.96,
+            "seed_4": 1.0,
+            "seed_5": 0.96,
+            "seed_6": 0.98,
+            "seed_7": 0.96,
+            "seed_8": 0.98,
+            "seed_9": 1.0
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.7139999999999999,
+          "median": 0.75,
+          "q1": 0.665,
+          "q3": 0.775,
+          "std": 0.12258330500792783,
+          "min": 0.5,
+          "max": 0.9,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.54,
+            "seed_1": 0.82,
+            "seed_2": 0.76,
+            "seed_3": 0.74,
+            "seed_4": 0.9,
+            "seed_5": 0.5,
+            "seed_6": 0.66,
+            "seed_7": 0.78,
+            "seed_8": 0.68,
+            "seed_9": 0.76
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.22000000000000003,
+          "median": 0.18,
+          "q1": 0.13,
+          "q3": 0.295,
+          "std": 0.11699952516522831,
+          "min": 0.1,
+          "max": 0.46,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.18,
+            "seed_1": 0.22,
+            "seed_2": 0.46,
+            "seed_3": 0.18,
+            "seed_4": 0.12,
+            "seed_5": 0.12,
+            "seed_6": 0.32,
+            "seed_7": 0.34,
+            "seed_8": 0.1,
+            "seed_9": 0.16
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.158,
+          "median": 0.1,
+          "q1": 0.05,
+          "q3": 0.2,
+          "std": 0.1538975127948611,
+          "min": 0.0,
+          "max": 0.5,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.32,
+            "seed_1": 0.2,
+            "seed_2": 0.5,
+            "seed_3": 0.04,
+            "seed_4": 0.0,
+            "seed_5": 0.04,
+            "seed_6": 0.12,
+            "seed_7": 0.08,
+            "seed_8": 0.2,
+            "seed_9": 0.08
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.21400000000000002,
+          "median": 0.21,
+          "q1": 0.14500000000000002,
+          "q3": 0.275,
+          "std": 0.08058122196475637,
+          "min": 0.1,
+          "max": 0.34,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.16,
+            "seed_1": 0.3,
+            "seed_2": 0.26,
+            "seed_3": 0.24,
+            "seed_4": 0.28,
+            "seed_5": 0.18,
+            "seed_6": 0.1,
+            "seed_7": 0.34,
+            "seed_8": 0.14,
+            "seed_9": 0.14
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.5165000000000001,
+          "median": 0.505,
+          "q1": 0.4925,
+          "q3": 0.535,
+          "std": 0.0679072079302992,
+          "min": 0.405,
+          "max": 0.675,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.505,
+            "seed_1": 0.545,
+            "seed_2": 0.675,
+            "seed_3": 0.48,
+            "seed_4": 0.505,
+            "seed_5": 0.405,
+            "seed_6": 0.52,
+            "seed_7": 0.54,
+            "seed_8": 0.49,
+            "seed_9": 0.5
+          }
+        }
+      }
+    },
+    "M1": {
+      "dir": "output/bench_10seeds/M1",
+      "seeds": [
+        "seed_0",
+        "seed_1",
+        "seed_2"
+      ],
+      "color": "#eb6834",
+      "hatch": null,
+      "sets": {
+        "test/level_1": {
+          "mean": 0.9466666666666667,
+          "median": 0.94,
+          "q1": 0.9299999999999999,
+          "q3": 0.96,
+          "std": 0.030550504633038912,
+          "min": 0.92,
+          "max": 0.98,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.92,
+            "seed_1": 0.94,
+            "seed_2": 0.98
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.6466666666666666,
+          "median": 0.58,
+          "q1": 0.56,
+          "q3": 0.7,
+          "std": 0.15143755588800725,
+          "min": 0.54,
+          "max": 0.82,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.58,
+            "seed_1": 0.82,
+            "seed_2": 0.54
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.30000000000000004,
+          "median": 0.28,
+          "q1": 0.28,
+          "q3": 0.31000000000000005,
+          "std": 0.034641016151377546,
+          "min": 0.28,
+          "max": 0.34,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.28,
+            "seed_1": 0.34,
+            "seed_2": 0.28
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.3,
+          "median": 0.38,
+          "q1": 0.2,
+          "q3": 0.44,
+          "std": 0.24979991993593592,
+          "min": 0.02,
+          "max": 0.5,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.38,
+            "seed_1": 0.5,
+            "seed_2": 0.02
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.3,
+          "median": 0.16,
+          "q1": 0.16,
+          "q3": 0.37,
+          "std": 0.2424871130596428,
+          "min": 0.16,
+          "max": 0.58,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.16,
+            "seed_1": 0.58,
+            "seed_2": 0.16
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.5483333333333333,
+          "median": 0.54,
+          "q1": 0.49750000000000005,
+          "q3": 0.595,
+          "std": 0.09776672917374976,
+          "min": 0.455,
+          "max": 0.65,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.54,
+            "seed_1": 0.65,
+            "seed_2": 0.455
+          }
+        }
+      }
+    },
+    "M2": {
+      "dir": "output/bench_10seeds/M2",
+      "seeds": [
+        "seed_0",
+        "seed_1",
+        "seed_2"
+      ],
+      "color": "#1baf7a",
+      "hatch": null,
+      "sets": {
+        "test/level_1": {
+          "mean": 0.8666666666666667,
+          "median": 0.96,
+          "q1": 0.8,
+          "q3": 0.98,
+          "std": 0.19731531449264988,
+          "min": 0.64,
+          "max": 1.0,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.64,
+            "seed_1": 1.0,
+            "seed_2": 0.96
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.52,
+          "median": 0.54,
+          "q1": 0.49,
+          "q3": 0.56,
+          "std": 0.07211102550927977,
+          "min": 0.44,
+          "max": 0.58,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.44,
+            "seed_1": 0.54,
+            "seed_2": 0.58
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.22,
+          "median": 0.24,
+          "q1": 0.2,
+          "q3": 0.25,
+          "std": 0.05291502622129181,
+          "min": 0.16,
+          "max": 0.26,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.24,
+            "seed_1": 0.16,
+            "seed_2": 0.26
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.2866666666666667,
+          "median": 0.3,
+          "q1": 0.22999999999999998,
+          "q3": 0.35,
+          "std": 0.12055427546683417,
+          "min": 0.16,
+          "max": 0.4,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.4,
+            "seed_1": 0.16,
+            "seed_2": 0.3
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.16,
+          "median": 0.14,
+          "q1": 0.14,
+          "q3": 0.17,
+          "std": 0.034641016151377546,
+          "min": 0.14,
+          "max": 0.2,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.14,
+            "seed_1": 0.2,
+            "seed_2": 0.14
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.47333333333333333,
+          "median": 0.465,
+          "q1": 0.4475,
+          "q3": 0.495,
+          "std": 0.04804511768466526,
+          "min": 0.43,
+          "max": 0.525,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.43,
+            "seed_1": 0.465,
+            "seed_2": 0.525
+          }
+        }
+      }
+    },
+    "M3": {
+      "dir": "output/bench_10seeds/M3",
+      "seeds": [
+        "seed_0",
+        "seed_1",
+        "seed_2"
+      ],
+      "color": "#eda100",
+      "hatch": null,
+      "sets": {
+        "test/level_1": {
+          "mean": 0.9533333333333333,
+          "median": 0.94,
+          "q1": 0.94,
+          "q3": 0.96,
+          "std": 0.023094010767585053,
+          "min": 0.94,
+          "max": 0.98,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.94,
+            "seed_1": 0.98,
+            "seed_2": 0.94
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.48666666666666664,
+          "median": 0.52,
+          "q1": 0.47,
+          "q3": 0.52,
+          "std": 0.057735026918962595,
+          "min": 0.42,
+          "max": 0.52,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.52,
+            "seed_1": 0.52,
+            "seed_2": 0.42
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.28,
+          "median": 0.32,
+          "q1": 0.25,
+          "q3": 0.33,
+          "std": 0.08717797887081348,
+          "min": 0.18,
+          "max": 0.34,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.32,
+            "seed_1": 0.18,
+            "seed_2": 0.34
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.30666666666666664,
+          "median": 0.32,
+          "q1": 0.25,
+          "q3": 0.37,
+          "std": 0.12055427546683417,
+          "min": 0.18,
+          "max": 0.42,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.42,
+            "seed_1": 0.18,
+            "seed_2": 0.32
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.16,
+          "median": 0.2,
+          "q1": 0.14,
+          "q3": 0.2,
+          "std": 0.06928203230275509,
+          "min": 0.08,
+          "max": 0.2,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.2,
+            "seed_1": 0.2,
+            "seed_2": 0.08
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.5066666666666667,
+          "median": 0.505,
+          "q1": 0.485,
+          "q3": 0.5275000000000001,
+          "std": 0.04252450274057692,
+          "min": 0.465,
+          "max": 0.55,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.55,
+            "seed_1": 0.465,
+            "seed_2": 0.505
+          }
+        }
+      }
+    },
+    "M4": {
+      "dir": "output/bench_10seeds/M4",
+      "seeds": [
+        "seed_0",
+        "seed_1",
+        "seed_2"
+      ],
+      "color": "#e87ba4",
+      "hatch": null,
+      "sets": {
+        "test/level_1": {
+          "mean": 0.8666666666666667,
+          "median": 0.86,
+          "q1": 0.84,
+          "q3": 0.89,
+          "std": 0.050332229568471706,
+          "min": 0.82,
+          "max": 0.92,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.82,
+            "seed_1": 0.92,
+            "seed_2": 0.86
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.39999999999999997,
+          "median": 0.38,
+          "q1": 0.36,
+          "q3": 0.43,
+          "std": 0.07211102550927977,
+          "min": 0.34,
+          "max": 0.48,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.48,
+            "seed_1": 0.38,
+            "seed_2": 0.34
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.08666666666666667,
+          "median": 0.1,
+          "q1": 0.060000000000000005,
+          "q3": 0.12000000000000001,
+          "std": 0.06110100926607787,
+          "min": 0.02,
+          "max": 0.14,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.14,
+            "seed_1": 0.1,
+            "seed_2": 0.02
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.013333333333333334,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.02,
+          "std": 0.023094010767585032,
+          "min": 0.0,
+          "max": 0.04,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.0,
+            "seed_1": 0.04,
+            "seed_2": 0.0
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.06666666666666667,
+          "median": 0.06,
+          "q1": 0.06,
+          "q3": 0.07,
+          "std": 0.011547005383792516,
+          "min": 0.06,
+          "max": 0.08,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.08,
+            "seed_1": 0.06,
+            "seed_2": 0.06
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.3416666666666666,
+          "median": 0.36,
+          "q1": 0.3325,
+          "q3": 0.36,
+          "std": 0.031754264805429415,
+          "min": 0.305,
+          "max": 0.36,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.36,
+            "seed_1": 0.36,
+            "seed_2": 0.305
+          }
+        }
+      }
+    },
+    "M5": {
+      "dir": "output/bench_10seeds/M5",
+      "seeds": [
+        "seed_0",
+        "seed_1",
+        "seed_2"
+      ],
+      "color": "#008300",
+      "hatch": null,
+      "sets": {
+        "test/level_1": {
+          "mean": 0.9466666666666667,
+          "median": 0.96,
+          "q1": 0.9299999999999999,
+          "q3": 0.97,
+          "std": 0.041633319989322626,
+          "min": 0.9,
+          "max": 0.98,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.96,
+            "seed_1": 0.98,
+            "seed_2": 0.9
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.66,
+          "median": 0.76,
+          "q1": 0.6,
+          "q3": 0.77,
+          "std": 0.19078784028338913,
+          "min": 0.44,
+          "max": 0.78,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.78,
+            "seed_1": 0.76,
+            "seed_2": 0.44
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.30000000000000004,
+          "median": 0.34,
+          "q1": 0.28,
+          "q3": 0.34,
+          "std": 0.0692820323027551,
+          "min": 0.22,
+          "max": 0.34,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.34,
+            "seed_1": 0.22,
+            "seed_2": 0.34
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.3,
+          "median": 0.22,
+          "q1": 0.12,
+          "q3": 0.44,
+          "std": 0.327414110874898,
+          "min": 0.02,
+          "max": 0.66,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.66,
+            "seed_1": 0.02,
+            "seed_2": 0.22
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.27999999999999997,
+          "median": 0.32,
+          "q1": 0.24,
+          "q3": 0.33999999999999997,
+          "std": 0.10583005244258362,
+          "min": 0.16,
+          "max": 0.36,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.36,
+            "seed_1": 0.32,
+            "seed_2": 0.16
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.5516666666666667,
+          "median": 0.495,
+          "q1": 0.485,
+          "q3": 0.5900000000000001,
+          "std": 0.11590225767142477,
+          "min": 0.475,
+          "max": 0.685,
+          "n_seeds": 3,
+          "per_seed": {
+            "seed_0": 0.685,
+            "seed_1": 0.495,
+            "seed_2": 0.475
+          }
+        }
+      }
+    },
+    "M6": {
+      "dir": "output/bench_10seeds/M6",
+      "seeds": [
+        "seed_0",
+        "seed_1",
+        "seed_2",
+        "seed_3",
+        "seed_4",
+        "seed_5",
+        "seed_6",
+        "seed_7",
+        "seed_8",
+        "seed_9"
+      ],
+      "color": "#6250d6",
+      "hatch": null,
+      "sets": {
+        "test/level_1": {
+          "mean": 0.916,
+          "median": 0.97,
+          "q1": 0.9,
+          "q3": 0.995,
+          "std": 0.12249263016379573,
+          "min": 0.64,
+          "max": 1.0,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 1.0,
+            "seed_1": 0.88,
+            "seed_2": 1.0,
+            "seed_3": 0.98,
+            "seed_4": 0.64,
+            "seed_5": 0.98,
+            "seed_6": 1.0,
+            "seed_7": 0.96,
+            "seed_8": 0.76,
+            "seed_9": 0.96
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.578,
+          "median": 0.5700000000000001,
+          "q1": 0.505,
+          "q3": 0.675,
+          "std": 0.11640923980127657,
+          "min": 0.42,
+          "max": 0.76,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.54,
+            "seed_1": 0.66,
+            "seed_2": 0.6,
+            "seed_3": 0.5,
+            "seed_4": 0.42,
+            "seed_5": 0.68,
+            "seed_6": 0.68,
+            "seed_7": 0.76,
+            "seed_8": 0.42,
+            "seed_9": 0.52
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.19200000000000003,
+          "median": 0.18,
+          "q1": 0.14,
+          "q3": 0.26,
+          "std": 0.10119288512538814,
+          "min": 0.06,
+          "max": 0.34,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.06,
+            "seed_1": 0.28,
+            "seed_2": 0.18,
+            "seed_3": 0.2,
+            "seed_4": 0.34,
+            "seed_5": 0.18,
+            "seed_6": 0.06,
+            "seed_7": 0.34,
+            "seed_8": 0.14,
+            "seed_9": 0.14
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.22400000000000003,
+          "median": 0.19,
+          "q1": 0.08,
+          "q3": 0.36,
+          "std": 0.19772034122298426,
+          "min": 0.0,
+          "max": 0.54,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.0,
+            "seed_1": 0.44,
+            "seed_2": 0.08,
+            "seed_3": 0.08,
+            "seed_4": 0.36,
+            "seed_5": 0.08,
+            "seed_6": 0.0,
+            "seed_7": 0.54,
+            "seed_8": 0.3,
+            "seed_9": 0.36
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.178,
+          "median": 0.16999999999999998,
+          "q1": 0.125,
+          "q3": 0.2,
+          "std": 0.08966604708583957,
+          "min": 0.04,
+          "max": 0.34,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.18,
+            "seed_1": 0.34,
+            "seed_2": 0.1,
+            "seed_3": 0.12,
+            "seed_4": 0.3,
+            "seed_5": 0.2,
+            "seed_6": 0.14,
+            "seed_7": 0.16,
+            "seed_8": 0.04,
+            "seed_9": 0.2
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.47750000000000004,
+          "median": 0.4525,
+          "q1": 0.43625,
+          "q3": 0.49124999999999996,
+          "std": 0.07728913967117962,
+          "min": 0.4,
+          "max": 0.65,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.4,
+            "seed_1": 0.565,
+            "seed_2": 0.465,
+            "seed_3": 0.44,
+            "seed_4": 0.44,
+            "seed_5": 0.48,
+            "seed_6": 0.435,
+            "seed_7": 0.65,
+            "seed_8": 0.405,
+            "seed_9": 0.495
+          }
+        }
+      }
+    },
+    "GA B1": {
+      "dir": "output/bench_10seeds/GA B1",
+      "seeds": [
+        "seed_0",
+        "seed_1",
+        "seed_2",
+        "seed_3",
+        "seed_4",
+        "seed_5",
+        "seed_6",
+        "seed_7",
+        "seed_8",
+        "seed_9"
+      ],
+      "color": "#e34948",
+      "hatch": null,
+      "sets": {
+        "test/level_1": {
+          "mean": 0.9359999999999999,
+          "median": 0.96,
+          "q1": 0.89,
+          "q3": 0.995,
+          "std": 0.06785605679999719,
+          "min": 0.82,
+          "max": 1.0,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.98,
+            "seed_1": 1.0,
+            "seed_2": 1.0,
+            "seed_3": 0.84,
+            "seed_4": 0.92,
+            "seed_5": 0.88,
+            "seed_6": 0.82,
+            "seed_7": 0.96,
+            "seed_8": 0.96,
+            "seed_9": 1.0
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.648,
+          "median": 0.66,
+          "q1": 0.585,
+          "q3": 0.695,
+          "std": 0.09942054337230531,
+          "min": 0.48,
+          "max": 0.84,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.68,
+            "seed_1": 0.48,
+            "seed_2": 0.66,
+            "seed_3": 0.6,
+            "seed_4": 0.7,
+            "seed_5": 0.66,
+            "seed_6": 0.72,
+            "seed_7": 0.58,
+            "seed_8": 0.56,
+            "seed_9": 0.84
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.29000000000000004,
+          "median": 0.30000000000000004,
+          "q1": 0.2,
+          "q3": 0.365,
+          "std": 0.10509255180289631,
+          "min": 0.16,
+          "max": 0.48,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.38,
+            "seed_1": 0.18,
+            "seed_2": 0.32,
+            "seed_3": 0.2,
+            "seed_4": 0.38,
+            "seed_5": 0.2,
+            "seed_6": 0.28,
+            "seed_7": 0.32,
+            "seed_8": 0.16,
+            "seed_9": 0.48
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.44800000000000006,
+          "median": 0.45,
+          "q1": 0.35500000000000004,
+          "q3": 0.52,
+          "std": 0.10336558636434298,
+          "min": 0.32,
+          "max": 0.64,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.54,
+            "seed_1": 0.54,
+            "seed_2": 0.32,
+            "seed_3": 0.34,
+            "seed_4": 0.64,
+            "seed_5": 0.44,
+            "seed_6": 0.4,
+            "seed_7": 0.46,
+            "seed_8": 0.34,
+            "seed_9": 0.46
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.138,
+          "median": 0.13,
+          "q1": 0.085,
+          "q3": 0.16,
+          "std": 0.07146094504459528,
+          "min": 0.04,
+          "max": 0.26,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.1,
+            "seed_1": 0.1,
+            "seed_2": 0.24,
+            "seed_3": 0.04,
+            "seed_4": 0.16,
+            "seed_5": 0.16,
+            "seed_6": 0.16,
+            "seed_7": 0.08,
+            "seed_8": 0.08,
+            "seed_9": 0.26
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.5805,
+          "median": 0.565,
+          "q1": 0.54625,
+          "q3": 0.62875,
+          "std": 0.06622562444653378,
+          "min": 0.495,
+          "max": 0.695,
+          "n_seeds": 10,
+          "per_seed": {
+            "seed_0": 0.645,
+            "seed_1": 0.55,
+            "seed_2": 0.575,
+            "seed_3": 0.495,
+            "seed_4": 0.66,
+            "seed_5": 0.545,
+            "seed_6": 0.555,
+            "seed_7": 0.58,
+            "seed_8": 0.505,
+            "seed_9": 0.695
+          }
+        }
+      }
+    },
+    "GA B2": {
+      "dir": "output/bench_10seeds/GA B2",
+      "seeds": [
+        "seed_0"
+      ],
+      "color": "#2a78d6",
+      "hatch": "///",
+      "sets": {
+        "test/level_1": {
+          "mean": 1.0,
+          "median": 1.0,
+          "q1": 1.0,
+          "q3": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n_seeds": 1,
+          "per_seed": {
+            "seed_0": 1.0
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.7,
+          "median": 0.7,
+          "q1": 0.7,
+          "q3": 0.7,
+          "std": 0.0,
+          "min": 0.7,
+          "max": 0.7,
+          "n_seeds": 1,
+          "per_seed": {
+            "seed_0": 0.7
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.26,
+          "median": 0.26,
+          "q1": 0.26,
+          "q3": 0.26,
+          "std": 0.0,
+          "min": 0.26,
+          "max": 0.26,
+          "n_seeds": 1,
+          "per_seed": {
+            "seed_0": 0.26
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.46,
+          "median": 0.46,
+          "q1": 0.46,
+          "q3": 0.46,
+          "std": 0.0,
+          "min": 0.46,
+          "max": 0.46,
+          "n_seeds": 1,
+          "per_seed": {
+            "seed_0": 0.46
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.14,
+          "median": 0.14,
+          "q1": 0.14,
+          "q3": 0.14,
+          "std": 0.0,
+          "min": 0.14,
+          "max": 0.14,
+          "n_seeds": 1,
+          "per_seed": {
+            "seed_0": 0.14
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.605,
+          "median": 0.605,
+          "q1": 0.605,
+          "q3": 0.605,
+          "std": 0.0,
+          "min": 0.605,
+          "max": 0.605,
+          "n_seeds": 1,
+          "per_seed": {
+            "seed_0": 0.605
+          }
+        }
+      }
+    },
+    "Rule B4": {
+      "dir": "output/bench_10seeds/Rule B4",
+      "seeds": [
+        "deterministic"
+      ],
+      "color": "#eb6834",
+      "hatch": "///",
+      "sets": {
+        "test/level_1": {
+          "mean": 1.0,
+          "median": 1.0,
+          "q1": 1.0,
+          "q3": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 1.0
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.44,
+          "median": 0.44,
+          "q1": 0.44,
+          "q3": 0.44,
+          "std": 0.0,
+          "min": 0.44,
+          "max": 0.44,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.44
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.1,
+          "median": 0.1,
+          "q1": 0.1,
+          "q3": 0.1,
+          "std": 0.0,
+          "min": 0.1,
+          "max": 0.1,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.1
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.02,
+          "median": 0.02,
+          "q1": 0.02,
+          "q3": 0.02,
+          "std": 0.0,
+          "min": 0.02,
+          "max": 0.02,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.02
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.2,
+          "median": 0.2,
+          "q1": 0.2,
+          "q3": 0.2,
+          "std": 0.0,
+          "min": 0.2,
+          "max": 0.2,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.2
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.39,
+          "median": 0.39,
+          "q1": 0.39,
+          "q3": 0.39,
+          "std": 0.0,
+          "min": 0.39,
+          "max": 0.39,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.39
+          }
+        }
+      }
+    },
+    "APF B5": {
+      "dir": "output/bench_10seeds/APF B5",
+      "seeds": [
+        "deterministic"
+      ],
+      "color": "#1baf7a",
+      "hatch": "///",
+      "sets": {
+        "test/level_1": {
+          "mean": 1.0,
+          "median": 1.0,
+          "q1": 1.0,
+          "q3": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 1.0
+          },
+          "n_maps": 50
+        },
+        "test/level_2": {
+          "mean": 0.38,
+          "median": 0.38,
+          "q1": 0.38,
+          "q3": 0.38,
+          "std": 0.0,
+          "min": 0.38,
+          "max": 0.38,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.38
+          },
+          "n_maps": 50
+        },
+        "test/level_3": {
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.0
+          },
+          "n_maps": 50
+        },
+        "test/level_4": {
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.0
+          },
+          "n_maps": 50
+        },
+        "test_barn": {
+          "mean": 0.34,
+          "median": 0.34,
+          "q1": 0.34,
+          "q3": 0.34,
+          "std": 0.0,
+          "min": 0.34,
+          "max": 0.34,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.34
+          },
+          "n_maps": 50
+        },
+        "mean_levels_1_4": {
+          "mean": 0.345,
+          "median": 0.345,
+          "q1": 0.345,
+          "q3": 0.345,
+          "std": 0.0,
+          "min": 0.345,
+          "max": 0.345,
+          "n_seeds": 1,
+          "per_seed": {
+            "deterministic": 0.345
+          }
+        }
+      }
+    }
+  }
+}
