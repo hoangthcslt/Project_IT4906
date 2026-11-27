@@ -1,0 +1,667 @@
+{
+  "subrays": 7,
+  "zero_shot": {
+    "NEAT M6 (demo)": {
+      "subrays_1": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 0.86,
+          "CR": 0.0,
+          "timeout": 0.14,
+          "SPL": 0.6731,
+          "MTT": 20.6
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.66,
+          "CR": 0.06,
+          "timeout": 0.28,
+          "SPL": 0.4773,
+          "MTT": 26.22
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.28,
+          "CR": 0.1,
+          "timeout": 0.62,
+          "SPL": 0.2261,
+          "MTT": 27.69
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.44,
+          "CR": 0.1,
+          "timeout": 0.46,
+          "SPL": 0.2977,
+          "MTT": 34.49
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.36,
+          "CR": 0.52,
+          "timeout": 0.12,
+          "SPL": 0.3092,
+          "MTT": 23.54
+        },
+        "mean_levels_1_4": {
+          "SR": 0.56,
+          "CR": 0.065
+        }
+      },
+      "subrays_7": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 0.82,
+          "CR": 0.0,
+          "timeout": 0.18,
+          "SPL": 0.6362,
+          "MTT": 21.25
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.66,
+          "CR": 0.04,
+          "timeout": 0.3,
+          "SPL": 0.4397,
+          "MTT": 30.0
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.32,
+          "CR": 0.02,
+          "timeout": 0.66,
+          "SPL": 0.2353,
+          "MTT": 32.06
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.4,
+          "CR": 0.08,
+          "timeout": 0.52,
+          "SPL": 0.2621,
+          "MTT": 35.31
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.26,
+          "CR": 0.04,
+          "timeout": 0.7,
+          "SPL": 0.2144,
+          "MTT": 26.73
+        },
+        "mean_levels_1_4": {
+          "SR": 0.55,
+          "CR": 0.035
+        }
+      }
+    },
+    "NEAT R0 (seed 7)": {
+      "subrays_1": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 0.96,
+          "CR": 0.0,
+          "timeout": 0.04,
+          "SPL": 0.8014,
+          "MTT": 18.75
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.78,
+          "CR": 0.18,
+          "timeout": 0.04,
+          "SPL": 0.5403,
+          "MTT": 27.0
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.34,
+          "CR": 0.06,
+          "timeout": 0.6,
+          "SPL": 0.2516,
+          "MTT": 28.92
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.08,
+          "CR": 0.46,
+          "timeout": 0.46,
+          "SPL": 0.0482,
+          "MTT": 39.55
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.34,
+          "CR": 0.62,
+          "timeout": 0.04,
+          "SPL": 0.3018,
+          "MTT": 21.06
+        },
+        "mean_levels_1_4": {
+          "SR": 0.54,
+          "CR": 0.175
+        }
+      },
+      "subrays_7": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 0.98,
+          "CR": 0.0,
+          "timeout": 0.02,
+          "SPL": 0.8071,
+          "MTT": 19.18
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.82,
+          "CR": 0.08,
+          "timeout": 0.1,
+          "SPL": 0.5298,
+          "MTT": 27.57
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.4,
+          "CR": 0.02,
+          "timeout": 0.58,
+          "SPL": 0.2829,
+          "MTT": 31.05
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.48,
+          "CR": 0.2,
+          "timeout": 0.32,
+          "SPL": 0.2973,
+          "MTT": 36.62
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.52,
+          "CR": 0.38,
+          "timeout": 0.1,
+          "SPL": 0.4454,
+          "MTT": 22.73
+        },
+        "mean_levels_1_4": {
+          "SR": 0.67,
+          "CR": 0.075
+        }
+      }
+    },
+    "NEAT M6 (seed 7)": {
+      "subrays_1": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 0.96,
+          "CR": 0.0,
+          "timeout": 0.04,
+          "SPL": 0.7499,
+          "MTT": 21.33
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.76,
+          "CR": 0.12,
+          "timeout": 0.12,
+          "SPL": 0.5707,
+          "MTT": 25.11
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.34,
+          "CR": 0.22,
+          "timeout": 0.44,
+          "SPL": 0.2773,
+          "MTT": 26.81
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.54,
+          "CR": 0.4,
+          "timeout": 0.06,
+          "SPL": 0.3887,
+          "MTT": 32.9
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.16,
+          "CR": 0.76,
+          "timeout": 0.08,
+          "SPL": 0.1491,
+          "MTT": 19.9
+        },
+        "mean_levels_1_4": {
+          "SR": 0.65,
+          "CR": 0.185
+        }
+      },
+      "subrays_7": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 0.92,
+          "CR": 0.0,
+          "timeout": 0.08,
+          "SPL": 0.727,
+          "MTT": 20.91
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.62,
+          "CR": 0.2,
+          "timeout": 0.18,
+          "SPL": 0.4508,
+          "MTT": 25.59
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.36,
+          "CR": 0.18,
+          "timeout": 0.46,
+          "SPL": 0.2868,
+          "MTT": 26.6
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.66,
+          "CR": 0.12,
+          "timeout": 0.22,
+          "SPL": 0.4305,
+          "MTT": 35.48
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.08,
+          "CR": 0.56,
+          "timeout": 0.36,
+          "SPL": 0.0782,
+          "MTT": 18.2
+        },
+        "mean_levels_1_4": {
+          "SR": 0.64,
+          "CR": 0.125
+        }
+      }
+    },
+    "GA B1 (seed 9)": {
+      "subrays_1": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 1.0,
+          "CR": 0.0,
+          "timeout": 0.0,
+          "SPL": 0.8258,
+          "MTT": 20.17
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.84,
+          "CR": 0.14,
+          "timeout": 0.02,
+          "SPL": 0.6359,
+          "MTT": 24.76
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.48,
+          "CR": 0.12,
+          "timeout": 0.4,
+          "SPL": 0.3426,
+          "MTT": 33.61
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.46,
+          "CR": 0.32,
+          "timeout": 0.22,
+          "SPL": 0.3304,
+          "MTT": 33.11
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.26,
+          "CR": 0.7,
+          "timeout": 0.04,
+          "SPL": 0.1947,
+          "MTT": 29.22
+        },
+        "mean_levels_1_4": {
+          "SR": 0.695,
+          "CR": 0.145
+        }
+      },
+      "subrays_7": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 1.0,
+          "CR": 0.0,
+          "timeout": 0.0,
+          "SPL": 0.828,
+          "MTT": 21.31
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.8,
+          "CR": 0.04,
+          "timeout": 0.16,
+          "SPL": 0.569,
+          "MTT": 28.49
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.3,
+          "CR": 0.06,
+          "timeout": 0.64,
+          "SPL": 0.2301,
+          "MTT": 33.32
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.5,
+          "CR": 0.12,
+          "timeout": 0.38,
+          "SPL": 0.3344,
+          "MTT": 37.3
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.14,
+          "CR": 0.42,
+          "timeout": 0.44,
+          "SPL": 0.1043,
+          "MTT": 33.84
+        },
+        "mean_levels_1_4": {
+          "SR": 0.65,
+          "CR": 0.055
+        }
+      }
+    },
+    "Rule B4": {
+      "subrays_1": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 1.0,
+          "CR": 0.0,
+          "timeout": 0.0,
+          "SPL": 1.0,
+          "MTT": 17.26
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.44,
+          "CR": 0.2,
+          "timeout": 0.36,
+          "SPL": 0.4177,
+          "MTT": 27.92
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.1,
+          "CR": 0.2,
+          "timeout": 0.7,
+          "SPL": 0.0987,
+          "MTT": 37.38
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.02,
+          "CR": 0.4,
+          "timeout": 0.58,
+          "SPL": 0.0189,
+          "MTT": 48.6
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.2,
+          "CR": 0.16,
+          "timeout": 0.64,
+          "SPL": 0.1983,
+          "MTT": 23.43
+        },
+        "mean_levels_1_4": {
+          "SR": 0.39,
+          "CR": 0.2
+        }
+      },
+      "subrays_7": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 1.0,
+          "CR": 0.0,
+          "timeout": 0.0,
+          "SPL": 1.0,
+          "MTT": 17.26
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.52,
+          "CR": 0.0,
+          "timeout": 0.48,
+          "SPL": 0.4867,
+          "MTT": 29.43
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.16,
+          "CR": 0.04,
+          "timeout": 0.8,
+          "SPL": 0.155,
+          "MTT": 39.99
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.1,
+          "CR": 0.02,
+          "timeout": 0.88,
+          "SPL": 0.0935,
+          "MTT": 46.08
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.14,
+          "CR": 0.02,
+          "timeout": 0.84,
+          "SPL": 0.138,
+          "MTT": 24.2
+        },
+        "mean_levels_1_4": {
+          "SR": 0.445,
+          "CR": 0.015
+        }
+      }
+    },
+    "APF B5": {
+      "subrays_1": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 1.0,
+          "CR": 0.0,
+          "timeout": 0.0,
+          "SPL": 1.0,
+          "MTT": 27.29
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.38,
+          "CR": 0.0,
+          "timeout": 0.62,
+          "SPL": 0.3629,
+          "MTT": 39.73
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.0,
+          "CR": 0.0,
+          "timeout": 1.0,
+          "SPL": 0.0,
+          "MTT": null
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.0,
+          "CR": 0.0,
+          "timeout": 1.0,
+          "SPL": 0.0,
+          "MTT": null
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.34,
+          "CR": 0.0,
+          "timeout": 0.66,
+          "SPL": 0.336,
+          "MTT": 37.75
+        },
+        "mean_levels_1_4": {
+          "SR": 0.345,
+          "CR": 0.0
+        }
+      },
+      "subrays_7": {
+        "test/level_1": {
+          "n": 50,
+          "SR": 1.0,
+          "CR": 0.0,
+          "timeout": 0.0,
+          "SPL": 1.0,
+          "MTT": 27.28
+        },
+        "test/level_2": {
+          "n": 50,
+          "SR": 0.4,
+          "CR": 0.0,
+          "timeout": 0.6,
+          "SPL": 0.3765,
+          "MTT": 41.53
+        },
+        "test/level_3": {
+          "n": 50,
+          "SR": 0.0,
+          "CR": 0.0,
+          "timeout": 1.0,
+          "SPL": 0.0,
+          "MTT": null
+        },
+        "test/level_4": {
+          "n": 50,
+          "SR": 0.0,
+          "CR": 0.0,
+          "timeout": 1.0,
+          "SPL": 0.0,
+          "MTT": null
+        },
+        "test_barn": {
+          "n": 50,
+          "SR": 0.18,
+          "CR": 0.0,
+          "timeout": 0.82,
+          "SPL": 0.1776,
+          "MTT": 36.41
+        },
+        "mean_levels_1_4": {
+          "SR": 0.35,
+          "CR": 0.0
+        }
+      }
+    }
+  },
+  "trained_comparison": {
+    "generations": 50,
+    "seed": 0,
+    "point_subrays_1": {
+      "test/level_1": {
+        "n": 50,
+        "SR": 1.0,
+        "CR": 0.0,
+        "timeout": 0.0,
+        "SPL": 0.9409,
+        "MTT": 16.55
+      },
+      "test/level_2": {
+        "n": 50,
+        "SR": 0.42,
+        "CR": 0.48,
+        "timeout": 0.1,
+        "SPL": 0.3554,
+        "MTT": 21.96
+      },
+      "test/level_3": {
+        "n": 50,
+        "SR": 0.2,
+        "CR": 0.32,
+        "timeout": 0.48,
+        "SPL": 0.1759,
+        "MTT": 24.11
+      },
+      "test/level_4": {
+        "n": 50,
+        "SR": 0.18,
+        "CR": 0.56,
+        "timeout": 0.26,
+        "SPL": 0.1607,
+        "MTT": 23.67
+      },
+      "test_barn": {
+        "n": 50,
+        "SR": 0.12,
+        "CR": 0.76,
+        "timeout": 0.12,
+        "SPL": 0.1042,
+        "MTT": 23.73
+      },
+      "mean_levels_1_4": {
+        "SR": 0.45,
+        "CR": 0.34
+      }
+    },
+    "point_wall_seconds": 328.6,
+    "sector_subrays_7": {
+      "test/level_1": {
+        "n": 50,
+        "SR": 0.98,
+        "CR": 0.0,
+        "timeout": 0.02,
+        "SPL": 0.7476,
+        "MTT": 20.78
+      },
+      "test/level_2": {
+        "n": 50,
+        "SR": 0.74,
+        "CR": 0.18,
+        "timeout": 0.08,
+        "SPL": 0.5448,
+        "MTT": 25.13
+      },
+      "test/level_3": {
+        "n": 50,
+        "SR": 0.1,
+        "CR": 0.22,
+        "timeout": 0.68,
+        "SPL": 0.0765,
+        "MTT": 29.26
+      },
+      "test/level_4": {
+        "n": 50,
+        "SR": 0.0,
+        "CR": 0.02,
+        "timeout": 0.98,
+        "SPL": 0.0,
+        "MTT": null
+      },
+      "test_barn": {
+        "n": 50,
+        "SR": 0.34,
+        "CR": 0.54,
+        "timeout": 0.12,
+        "SPL": 0.296,
+        "MTT": 23.16
+      },
+      "mean_levels_1_4": {
+        "SR": 0.455,
+        "CR": 0.105
+      }
+    },
+    "sector_wall_seconds": 546.4
+  }
+}

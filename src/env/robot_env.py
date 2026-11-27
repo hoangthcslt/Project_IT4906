@@ -59,11 +59,20 @@ class RobotNavEnv(gym.Env):
         map_data: dict,
         render_mode: Optional[str] = None,
         geodesic=None,
+        lidar_subrays: int = 1,
+        lidar_noise_std: float = 0.0,
+        wheel_slip_std: float = 0.0,
     ):
         """
         geodesic : GeodesicField, optional
             Trường khoảng cách theo đường đi thật (src.env.geodesic). Khi có, info cuối
             lượt chứa thêm "g0" và "g_min" để đo tiến độ theo đường đi (sửa L26).
+        lidar_subrays : int
+            Số tia con mỗi vùng góc LiDAR (1 = tia điểm gốc; >1 = Sector Min-Pooling).
+        lidar_noise_std : float
+            Độ lệch chuẩn nhiễu Gauss cộng vào 12 tia LiDAR (Decision #31: 0.05).
+        wheel_slip_std : float
+            Độ lệch chuẩn nhiễu trượt bánh xe cộng vào [oL, oR] (Decision #31: 0.02).
         """
         super().__init__()
 
@@ -83,6 +92,9 @@ class RobotNavEnv(gym.Env):
         self._geo = geodesic
         self.g0: float | None = None
         self.g_min: float | None = None
+        self.lidar_subrays: int = max(1, int(lidar_subrays))
+        self.lidar_noise_std: float = max(0.0, float(lidar_noise_std))
+        self.wheel_slip_std: float = max(0.0, float(wheel_slip_std))
 
         # ── Spaces ────────────────────────────────────────────────────
         self.action_space = spaces.Box(
@@ -93,7 +105,7 @@ class RobotNavEnv(gym.Env):
         )
 
         # ── Internals ────────────────────────────────────────────────
-        self._lidar = FastLiDAR2D(LIDAR_NUM_RAYS, LIDAR_MAX_RANGE)
+        self._lidar = FastLiDAR2D(LIDAR_NUM_RAYS, LIDAR_MAX_RANGE, subrays_per_sector=self.lidar_subrays)
         self._renderer = Renderer(render_mode)
         self.render_mode = render_mode
 
@@ -138,7 +150,10 @@ class RobotNavEnv(gym.Env):
         self, action: np.ndarray
     ) -> tuple[np.ndarray, float, bool, bool, dict]:
         self.step_count += 1
-        oL, oR = np.clip(action, -1.0, 1.0)
+        act = np.clip(action, -1.0, 1.0)
+        if self.wheel_slip_std > 0.0:
+            act = np.clip(act + self.np_random.normal(0.0, self.wheel_slip_std, size=2), -1.0, 1.0)
+        oL, oR = float(act[0]), float(act[1])
 
         # ── Kinematics ────────────────────────────────────────────────
         vL = V_MAX * oL
@@ -229,6 +244,11 @@ class RobotNavEnv(gym.Env):
         proximity = self._lidar.cast_rays(
             self.pos, self.theta, self.segments,
         )
+        if self.lidar_noise_std > 0.0:
+            proximity = np.clip(
+                proximity + self.np_random.normal(0.0, self.lidar_noise_std, size=proximity.shape),
+                0.0, 1.0,
+            ).astype(np.float32)
         self._last_proximity = proximity       # cache for render
 
         # Relative goal bearing (3-D)

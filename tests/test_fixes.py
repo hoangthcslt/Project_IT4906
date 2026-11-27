@@ -185,6 +185,42 @@ def test_config_files_load_without_utf8_mode():
         r.decode("cp1258")
 
 
+def test_sector_lidar_eliminates_barn_blindspot():
+    from src.env.lidar import FastLiDAR2D, circle_to_segments
+
+    # Trụ BARN r=0.075 m đặt ở góc 15° (giữa tia 0=0° và tia 1=30°), cách robot 0.8 m
+    angle = np.deg2rad(15.0)
+    pillar = circle_to_segments(np.array([5.0 + 0.8 * np.cos(angle), 5.0 + 0.8 * np.sin(angle)]), 0.075, num_sides=8)
+    pos = np.array([5.0, 5.0])
+
+    p_point = FastLiDAR2D(12, 3.0, subrays_per_sector=1).cast_rays(pos, 0.0, pillar)
+    p_sector = FastLiDAR2D(12, 3.0, subrays_per_sector=7).cast_rays(pos, 0.0, pillar)
+    assert p_point.shape == (12,) and p_sector.shape == (12,)
+    assert float(p_point.max()) == 0.0, f"12 tia điểm phải lọt trụ ở 15°, nhưng đo được {p_point}"
+    assert float(max(p_sector[0], p_sector[1])) > 0.70, f"Sector LiDAR phải thấy trụ BARN ở 0.8 m: {p_sector}"
+
+
+def test_sim2real_noise_reproducible_and_bounded():
+    from src.env.robot_env import RobotNavEnv
+
+    m = _map("test/level_2/" + sorted(p.name for p in (DATA / "test" / "level_2").glob("*.json"))[0])
+    e_clean = RobotNavEnv(map_data=m)
+    e1 = RobotNavEnv(map_data=m, lidar_noise_std=0.05, wheel_slip_std=0.02)
+    e2 = RobotNavEnv(map_data=m, lidar_noise_std=0.05, wheel_slip_std=0.02)
+
+    o_clean, _ = e_clean.reset(seed=7)
+    o1, _ = e1.reset(seed=7)
+    o2, _ = e2.reset(seed=7)
+    assert np.allclose(o1, o2), "Cùng seed phải cho cùng nhiễu LiDAR"
+    assert not np.allclose(o1[:12], o_clean[:12]), "Nhiễu 5% phải làm thay đổi vector LiDAR"
+    assert np.all((o1[:12] >= 0.0) & (o1[:12] <= 1.0))
+
+    act = np.array([0.6, 0.4], dtype=np.float32)
+    s1 = e1.step(act)
+    s2 = e2.step(act)
+    assert np.allclose(s1[0], s2[0]) and s1[4]["final_pos"] == s2[4]["final_pos"]
+
+
 def main():
     from src.console import utf8_stdout
     utf8_stdout()

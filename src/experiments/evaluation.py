@@ -39,6 +39,10 @@ def evaluate_sets(
     sets: dict[str, list[str]],
     evaluator: Optional[ParallelEvaluator] = None,
     workers: int = 4,
+    lidar_subrays: int = 1,
+    lidar_noise_std: float = 0.0,
+    wheel_slip_std: float = 0.0,
+    env_seed: Optional[int] = None,
 ) -> dict:
     """Chấm `spec` trên mọi tập. Mỗi bản đồ là một tác vụ để chia đều cho các worker.
 
@@ -47,11 +51,21 @@ def evaluate_sets(
     """
     own = evaluator is None
     ev = evaluator or ParallelEvaluator(workers)
-    opts = {"progress": "euclid"}
+    base_opts = {
+        "progress": "euclid",
+        "lidar_subrays": max(1, int(lidar_subrays)),
+        "lidar_noise_std": max(0.0, float(lidar_noise_std)),
+        "wheel_slip_std": max(0.0, float(wheel_slip_std)),
+    }
     try:
         tasks, owners = [], []
+        idx = 0
         for name, paths in sets.items():
             for p in paths:
+                opts = dict(base_opts)
+                if env_seed is not None:
+                    opts["env_seed"] = int(env_seed) + idx
+                idx += 1
                 tasks.append((spec, [p], opts))
                 owners.append(name)
         flat = [res[0] for res in ev.map(tasks)]

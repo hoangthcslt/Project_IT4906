@@ -96,14 +96,35 @@ def main():
     ap.add_argument("--data-dir", type=str, default="data/maps")
     ap.add_argument("--sets", type=str, default=",".join(DEFAULT_SETS))
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--lidar-subrays", type=int, default=None,
+                    help="số tia con mỗi vùng góc LiDAR (1 = tia điểm, 7 = 84 tia Sector Min-Pooling; mặc định đọc từ summary.json nếu dùng --run-dir)")
+    ap.add_argument("--lidar-noise", type=float, default=0.0,
+                    help="độ lệch chuẩn nhiễu Gauss cho LiDAR (Decision #31: 0.05)")
+    ap.add_argument("--wheel-slip", type=float, default=0.0,
+                    help="độ lệch chuẩn nhiễu trượt bánh xe (Decision #31: 0.02)")
+    ap.add_argument("--noise-seed", type=int, default=0, help="seed cho nhiễu môi trường")
     ap.add_argument("--out", type=str, default=None)
     ap.add_argument("--no-visual", action="store_true",
                     help="không ghi ảnh bảng, ảnh biểu đồ và trang HTML cạnh file JSON")
     args = ap.parse_args()
 
+    lidar_subrays = args.lidar_subrays
+    if lidar_subrays is None:
+        lidar_subrays = 1
+        if args.run_dir:
+            sp = Path(args.run_dir) / "summary.json"
+            if sp.exists():
+                lidar_subrays = int(json.loads(sp.read_text(encoding="utf-8")).get("lidar_subrays", 1))
+
     spec, label = build_spec(args)
     sets = find_sets(args.data_dir, args.sets.split(","))
-    report = evaluate_sets(spec, sets, workers=args.workers)
+    report = evaluate_sets(
+        spec, sets, workers=args.workers,
+        lidar_subrays=lidar_subrays,
+        lidar_noise_std=args.lidar_noise,
+        wheel_slip_std=args.wheel_slip,
+        env_seed=args.noise_seed if (args.lidar_noise > 0 or args.wheel_slip > 0) else None,
+    )
     print(label)
     print(format_report(report))
 

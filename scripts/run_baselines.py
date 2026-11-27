@@ -52,7 +52,11 @@ def train(args, ev: ParallelEvaluator, out_dir: Path) -> tuple[np.ndarray, list[
     val_paths = [p for lvl in sorted(val) for p in val[lvl]]
     val_levels = np.array([lvl for lvl in sorted(val) for _ in val[lvl]])
     ga = SimpleGA(layers, pop_size=args.pop, rng=rng)
-    opts = {"progress": args.progress, "geo_cache": args.geo_cache or DEFAULT_CACHE_DIR}
+    opts = {
+        "progress": args.progress,
+        "geo_cache": args.geo_cache or DEFAULT_CACHE_DIR,
+        "lidar_subrays": args.lidar_subrays,
+    }
 
     champion, champion_key, champion_gen, champion_val = None, None, None, None
     history, episodes, t_start = [], 0, time.time()
@@ -121,6 +125,8 @@ def main():
     ap.add_argument("--maps-per-eval", type=int, default=8)
     ap.add_argument("--schedule", choices=["uniform", "curriculum"], default="uniform")
     ap.add_argument("--progress", choices=["geodesic", "euclid"], default="geodesic")
+    ap.add_argument("--lidar-subrays", type=int, default=1,
+                    help="số tia con mỗi vùng góc LiDAR (1 = tia điểm; 7 = 84 tia Sector Min-Pooling)")
     ap.add_argument("--val-every", type=int, default=10)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--data-dir", default="data/maps")
@@ -139,7 +145,7 @@ def main():
             spec = mlp_spec(params, layers)
         else:
             spec, summary = {"kind": args.baseline}, {"baseline": args.baseline}
-        report = evaluate_sets(spec, sets, evaluator=ev)
+        report = evaluate_sets(spec, sets, evaluator=ev, lidar_subrays=args.lidar_subrays)
         ev.close()
 
     with open(out_dir / "summary.json", "w", encoding="utf-8") as f:

@@ -94,6 +94,28 @@ Ba nguyên nhân gốc rễ thể hiện rõ trên hình minh họa:
 2. **Ca 2 — Hết giờ kẹt hành lang Cấp 3 (`lvl3_seed_200033`, HẾT GIỜ 500 bước, $\tau = 1{,}44$, sâu bẫy $3{,}10\text{ m}$):** Robot né tường tốt (CR chỉ 10%), nhưng thiếu bản đồ toàn cục nên đi vòng xa tốn nhiều thời gian, hết 500 bước khi chỉ còn cách đích $1{,}35\text{ m}$. Các ca hỏng ở Cấp 3 có độ sâu bẫy trung vị **$1{,}618\text{ m}$**, cao gấp **2,2 lần** các ca đạt ($0{,}711\text{ m}$).
 3. **Ca 3 — Dao động lặp trong bẫy chữ U sâu Cấp 4 (`lvl4_seed_200005`, HẾT GIỜ 500 bước, sâu bẫy $3{,}23\text{ m}$):** Robot không đâm tường (CR 10%) nhưng bộ nhớ hồi quy nhỏ không duy trì đủ lâu trạng thái "bám tường vòng ngoài", dẫn tới dao động ra–vào miệng bẫy chữ U 3 lần liên tiếp cho tới hết 500 bước.
 
+### 7. Kết quả Thực nghiệm 3 — Độ bền Sim-to-Real (Decision #31) & Sector Min-Pooling LiDAR
+
+#### 7.1. Kiểm thử Độ bền nhiễu (5% LiDAR + 2% trượt bánh, 5 lần lặp trên 250 bản đồ)
+Xem chi tiết tại [benchmark/robustness_report.md](benchmark/robustness_report.md) và [benchmark/robustness_chart.png](benchmark/robustness_chart.png):
+
+| Bộ điều khiển | Clean (0%/0%) | Mild (2.5%/1%) | **Decision #31 (5%/2%)** | Harsh (10%/5%) | Độ giữ hiệu năng (5%/2%) | BARN (Clean → 5%/2%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **NEAT M6 (demo)** | 56.0% | 56.5% | **55.0%** | 48.2% | **98.2%** | 36.0% → **42.8%** |
+| **NEAT M6 (seed 7)** | 65.0% | 64.8% | **63.9%** | 64.6% | **98.3%** | 16.0% → 16.8% |
+| **NEAT R0 (seed 7)** | 54.0% | 55.3% | **55.4%** | 55.2% | **102.6%** | 34.0% → 30.4% |
+| **GA B1 (seed 9)** | 69.5% | 69.4% | **70.1%** | 66.4% | **100.9%** | 26.0% → **34.4%** |
+| **Rule B4** | 39.0% | 40.5% | **40.8%** | 40.1% | **104.6%** | 20.0% → 22.4% |
+
+- **Nhận xét:** Các bộ điều khiển NEAT & GA giữ **>98% hiệu năng** ở ngưỡng nhiễu chuẩn Sim-to-Real (5% LiDAR + 2% trượt bánh); thậm chí nhiễu nhẹ còn giúp phá thế dao động cục bộ trên BARN (`NEAT M6 demo` tăng từ 36% → 42.8%).
+
+#### 7.2. Cải tiến cảm biến Sector Min-Pooling LiDAR (12 vùng × 7 tia = 84 tia, vẫn giữ 15-D)
+Xem chi tiết tại [benchmark/sector_lidar_report.md](benchmark/sector_lidar_report.md) và [benchmark/sector_lidar_barn_chart.png](benchmark/sector_lidar_barn_chart.png):
+- **Zero-Shot (chuyển từ 12 tia điểm sang 84 tia Sector Min-Pooling, không train lại):**
+  - Mọi bộ điều khiển đều giảm mạnh va chạm trên BARN: **`NEAT M6 (demo)` giảm CR từ `52% → 4%`** (−48 pp); **`NEAT R0 (seed 7)` vọt BARN SR từ `34% → 52%` (+18 pp)** và **TB Cấp 1–4 từ `54.0% → 67.0%` (+13 pp)**!
+- **Huấn luyện trực tiếp với `--lidar-subrays 7` (`R0 Geodesic`, 50 thế hệ = 60.000 lượt, `seed=0`):**
+  - **BARN SR tăng gần gấp 3 lần: `12% → 34%` (+22 pp)** và **BARN CR giảm mạnh `76% → 54%` (−22 pp)**, chứng minh trực tiếp giả thuyết điểm mù $30^\circ$ trên BARN!
+
 ---
 
 ## PHẦN B — DÀN Ý 14 SLIDE CHÍNH + 5 SLIDE BACKUP Q&A

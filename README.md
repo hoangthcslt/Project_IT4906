@@ -132,6 +132,14 @@ python src/experiments/run_ablation.py --models M1,M4,M6 --seeds 3 --generations
 # Chạy batch bổ sung 10 seeds (có resume) & xuất báo cáo kiểm định thống kê
 python scripts/run_10seeds_batch.py --parallel-jobs 2 --workers-per-job 8
 python scripts/analyze_10seeds.py
+
+# Kiểm thử độ bền nhiễu Sim-to-Real (Decision #31) & Sector Min-Pooling LiDAR cho BARN
+python scripts/robustness_test.py --workers 8 --trials 5
+python scripts/sector_lidar_barn_test.py --workers 8 --subrays 7 --train-gens 50
+
+# Huấn luyện / chấm trực tiếp với Sector Min-Pooling (12×7 = 84 tia, vẫn 15-D)
+python scripts/train_neat.py --config configs/neat_recurrent.ini --no-novelty --no-curriculum --lidar-subrays 7 --generations 150 --workers 8
+python scripts/evaluate.py --run-dir output/train --lidar-subrays 7 --lidar-noise 0.05 --wheel-slip 0.02
 ```
 
 ### 5. Tái tạo hoặc cập nhật báo cáo bộ bản đồ (tùy chọn)

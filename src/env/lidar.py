@@ -31,13 +31,25 @@ class FastLiDAR2D:
         self,
         num_rays: int = LIDAR_NUM_RAYS,
         max_range: float = LIDAR_MAX_RANGE,
+        subrays_per_sector: int = 1,
     ):
         self.num_rays = num_rays
         self.max_range = max_range
-        # Pre-compute local ray angles: 0, 30°, 60°, … , 330°
+        self.subrays_per_sector = max(1, int(subrays_per_sector))
+        # Pre-compute sector centre angles: 0, 30°, 60°, … , 330°
         self.ray_angles: np.ndarray = np.linspace(
             0, 2 * np.pi, num_rays, endpoint=False
         )
+        # Pre-compute all cast angles (identical to ray_angles when subrays_per_sector == 1)
+        if self.subrays_per_sector == 1:
+            self._cast_angles: np.ndarray = self.ray_angles
+        else:
+            sector_w = 2.0 * np.pi / num_rays
+            offsets = (
+                np.linspace(-0.5 * sector_w, 0.5 * sector_w, self.subrays_per_sector, endpoint=False)
+                + 0.5 * sector_w / self.subrays_per_sector
+            )
+            self._cast_angles = (self.ray_angles[:, np.newaxis] + offsets[np.newaxis, :]).ravel()
 
     # ------------------------------------------------------------------ #
     #  Public API                                                         #
@@ -49,6 +61,11 @@ class FastLiDAR2D:
         segments: np.ndarray,
     ) -> np.ndarray:
         """Cast all rays and return proximity indices.
+
+        When ``subrays_per_sector > 1``, casts ``num_rays * subrays_per_sector``
+        subrays and applies Sector Min-Pooling (max proximity = minimum distance
+        within each angular sector) to eliminate blind spots against thin
+        obstacles such as BARN pillars while keeping the 12-D observation size.
 
         Parameters
         ----------
@@ -66,7 +83,7 @@ class FastLiDAR2D:
             1 → obstacle at robot centre.
         """
         # Global ray angles
-        angles = robot_theta + self.ray_angles                    # (R,)
+        angles = robot_theta + self._cast_angles                  # (R_total,)
 
         # Ray direction vectors scaled to max range
         r = (
@@ -110,7 +127,11 @@ class FastLiDAR2D:
         valid = (~parallel) & (t >= 0.0) & (t <= 1.0) & (u >= 0.0) & (u <= 1.0)
 
         t_valid = np.where(valid, t, 1.0)     # miss → full range
-        min_t = np.min(t_valid, axis=1)        # (R,) — closest hit per ray
+        min_t = np.min(t_valid, axis=1)        # (R_total,) — closest hit per ray
+
+        # Sector Min-Pooling: take minimum distance (max proximity) in each sector
+        if self.subrays_per_sector > 1:
+            min_t = min_t.reshape(self.num_rays, self.subrays_per_sector).min(axis=1)
 
         # Proximity Index:  0 (safe)  →  1 (touching)
         proximity = 1.0 - min_t

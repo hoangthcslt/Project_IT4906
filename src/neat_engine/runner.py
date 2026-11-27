@@ -77,6 +77,7 @@ class NEATRunner:
         geo_cache_dir: Optional[str] = None,
         max_gens_per_level: Optional[int] | str = "auto",
         promotion_threshold: float = 0.80,
+        lidar_subrays: int = 1,
         verbose: bool = True,
     ):
         self.config_path = Path(config_path).resolve()
@@ -147,7 +148,12 @@ class NEATRunner:
             if use_novelty else None
         )
 
-        self.opts = {"progress": progress, "geo_cache": geo_cache_dir or DEFAULT_CACHE_DIR}
+        self.lidar_subrays = max(1, int(lidar_subrays))
+        self.opts = {
+            "progress": progress,
+            "geo_cache": geo_cache_dir or DEFAULT_CACHE_DIR,
+            "lidar_subrays": self.lidar_subrays,
+        }
 
         # Champion theo validation (L02)
         self.champion = None
@@ -356,6 +362,7 @@ class NEATRunner:
             "fixed_lambda": self.fixed_lambda,
             "schedule": self.schedule.name,
             "progress": self.progress,
+            "lidar_subrays": self.lidar_subrays,
             "maps_per_eval": self.maps_per_eval,
             "pop_size": self.neat_config.pop_size,
             "generations": self._gen,

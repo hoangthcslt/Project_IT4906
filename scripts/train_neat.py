@@ -64,6 +64,8 @@ def main():
     parser.add_argument("--novelty-space", choices=["probe", "population"], default="probe")
     parser.add_argument("--progress", choices=["geodesic", "euclid"], default="geodesic",
                         help="đo tiến độ theo đường đi thật (mặc định) hay đường chim bay")
+    parser.add_argument("--lidar-subrays", type=int, default=1,
+                        help="số tia con mỗi vùng góc LiDAR (1 = tia điểm gốc; 7 = 84 tia Sector Min-Pooling)")
     parser.add_argument("--val-every", type=int, default=10)
     parser.add_argument("--max-gens-per-level", type=int, default=None,
                         help="curriculum: số thế hệ tối đa mỗi cấp (mặc định generations/5)")
@@ -86,6 +88,7 @@ def main():
         fixed_lambda=args.fixed_lambda,
         novelty_space=args.novelty_space,
         progress=args.progress,
+        lidar_subrays=args.lidar_subrays,
         val_every=args.val_every,
         max_gens_per_level=args.max_gens_per_level if args.max_gens_per_level else "auto",
     )

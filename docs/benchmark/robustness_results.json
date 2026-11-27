@@ -1,0 +1,752 @@
+{
+  "NEAT M6 (demo)": {
+    "Clean (0% / 0%)": {
+      "lidar_noise_std": 0.0,
+      "wheel_slip_std": 0.0,
+      "n_trials": 1,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.86,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.66,
+          "SR_std": 0.0,
+          "CR_mean": 0.06
+        },
+        "test/level_3": {
+          "SR_mean": 0.28,
+          "SR_std": 0.0,
+          "CR_mean": 0.1
+        },
+        "test/level_4": {
+          "SR_mean": 0.44,
+          "SR_std": 0.0,
+          "CR_mean": 0.1
+        },
+        "test_barn": {
+          "SR_mean": 0.36,
+          "SR_std": 0.0,
+          "CR_mean": 0.52
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.56,
+          "SR_std": 0.0,
+          "CR_mean": 0.065
+        }
+      }
+    },
+    "Mild (2.5% / 1%)": {
+      "lidar_noise_std": 0.025,
+      "wheel_slip_std": 0.01,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.844,
+          "SR_std": 0.0261,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.7,
+          "SR_std": 0.0283,
+          "CR_mean": 0.068
+        },
+        "test/level_3": {
+          "SR_mean": 0.316,
+          "SR_std": 0.0385,
+          "CR_mean": 0.104
+        },
+        "test/level_4": {
+          "SR_mean": 0.4,
+          "SR_std": 0.0374,
+          "CR_mean": 0.088
+        },
+        "test_barn": {
+          "SR_mean": 0.4,
+          "SR_std": 0.0374,
+          "CR_mean": 0.484
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.565,
+          "SR_std": 0.0106,
+          "CR_mean": 0.065
+        }
+      }
+    },
+    "Decision #31 (5% / 2%)": {
+      "lidar_noise_std": 0.05,
+      "wheel_slip_std": 0.02,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.824,
+          "SR_std": 0.0167,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.668,
+          "SR_std": 0.0179,
+          "CR_mean": 0.056
+        },
+        "test/level_3": {
+          "SR_mean": 0.336,
+          "SR_std": 0.0261,
+          "CR_mean": 0.108
+        },
+        "test/level_4": {
+          "SR_mean": 0.372,
+          "SR_std": 0.0576,
+          "CR_mean": 0.156
+        },
+        "test_barn": {
+          "SR_mean": 0.428,
+          "SR_std": 0.0228,
+          "CR_mean": 0.456
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.55,
+          "SR_std": 0.018,
+          "CR_mean": 0.08
+        }
+      }
+    },
+    "Harsh (10% / 5%)": {
+      "lidar_noise_std": 0.1,
+      "wheel_slip_std": 0.05,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.732,
+          "SR_std": 0.0363,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.576,
+          "SR_std": 0.0623,
+          "CR_mean": 0.064
+        },
+        "test/level_3": {
+          "SR_mean": 0.32,
+          "SR_std": 0.0374,
+          "CR_mean": 0.076
+        },
+        "test/level_4": {
+          "SR_mean": 0.3,
+          "SR_std": 0.0316,
+          "CR_mean": 0.212
+        },
+        "test_barn": {
+          "SR_mean": 0.344,
+          "SR_std": 0.0385,
+          "CR_mean": 0.516
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.482,
+          "SR_std": 0.0313,
+          "CR_mean": 0.088
+        }
+      }
+    }
+  },
+  "NEAT R0 (seed 7)": {
+    "Clean (0% / 0%)": {
+      "lidar_noise_std": 0.0,
+      "wheel_slip_std": 0.0,
+      "n_trials": 1,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.96,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.78,
+          "SR_std": 0.0,
+          "CR_mean": 0.18
+        },
+        "test/level_3": {
+          "SR_mean": 0.34,
+          "SR_std": 0.0,
+          "CR_mean": 0.06
+        },
+        "test/level_4": {
+          "SR_mean": 0.08,
+          "SR_std": 0.0,
+          "CR_mean": 0.46
+        },
+        "test_barn": {
+          "SR_mean": 0.34,
+          "SR_std": 0.0,
+          "CR_mean": 0.62
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.54,
+          "SR_std": 0.0,
+          "CR_mean": 0.175
+        }
+      }
+    },
+    "Mild (2.5% / 1%)": {
+      "lidar_noise_std": 0.025,
+      "wheel_slip_std": 0.01,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.996,
+          "SR_std": 0.0089,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.8,
+          "SR_std": 0.0374,
+          "CR_mean": 0.184
+        },
+        "test/level_3": {
+          "SR_mean": 0.336,
+          "SR_std": 0.0219,
+          "CR_mean": 0.088
+        },
+        "test/level_4": {
+          "SR_mean": 0.08,
+          "SR_std": 0.02,
+          "CR_mean": 0.536
+        },
+        "test_barn": {
+          "SR_mean": 0.336,
+          "SR_std": 0.0219,
+          "CR_mean": 0.652
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.553,
+          "SR_std": 0.0084,
+          "CR_mean": 0.202
+        }
+      }
+    },
+    "Decision #31 (5% / 2%)": {
+      "lidar_noise_std": 0.05,
+      "wheel_slip_std": 0.02,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.792,
+          "SR_std": 0.0303,
+          "CR_mean": 0.196
+        },
+        "test/level_3": {
+          "SR_mean": 0.356,
+          "SR_std": 0.0297,
+          "CR_mean": 0.196
+        },
+        "test/level_4": {
+          "SR_mean": 0.068,
+          "SR_std": 0.0228,
+          "CR_mean": 0.68
+        },
+        "test_barn": {
+          "SR_mean": 0.304,
+          "SR_std": 0.0477,
+          "CR_mean": 0.696
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.554,
+          "SR_std": 0.0139,
+          "CR_mean": 0.268
+        }
+      }
+    },
+    "Harsh (10% / 5%)": {
+      "lidar_noise_std": 0.1,
+      "wheel_slip_std": 0.05,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.84,
+          "SR_std": 0.0663,
+          "CR_mean": 0.136
+        },
+        "test/level_3": {
+          "SR_mean": 0.312,
+          "SR_std": 0.0482,
+          "CR_mean": 0.34
+        },
+        "test/level_4": {
+          "SR_mean": 0.056,
+          "SR_std": 0.0167,
+          "CR_mean": 0.728
+        },
+        "test_barn": {
+          "SR_mean": 0.316,
+          "SR_std": 0.0261,
+          "CR_mean": 0.684
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.552,
+          "SR_std": 0.0217,
+          "CR_mean": 0.301
+        }
+      }
+    }
+  },
+  "NEAT M6 (seed 7)": {
+    "Clean (0% / 0%)": {
+      "lidar_noise_std": 0.0,
+      "wheel_slip_std": 0.0,
+      "n_trials": 1,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.96,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.76,
+          "SR_std": 0.0,
+          "CR_mean": 0.12
+        },
+        "test/level_3": {
+          "SR_mean": 0.34,
+          "SR_std": 0.0,
+          "CR_mean": 0.22
+        },
+        "test/level_4": {
+          "SR_mean": 0.54,
+          "SR_std": 0.0,
+          "CR_mean": 0.4
+        },
+        "test_barn": {
+          "SR_mean": 0.16,
+          "SR_std": 0.0,
+          "CR_mean": 0.76
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.65,
+          "SR_std": 0.0,
+          "CR_mean": 0.185
+        }
+      }
+    },
+    "Mild (2.5% / 1%)": {
+      "lidar_noise_std": 0.025,
+      "wheel_slip_std": 0.01,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.976,
+          "SR_std": 0.0089,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.752,
+          "SR_std": 0.011,
+          "CR_mean": 0.152
+        },
+        "test/level_3": {
+          "SR_mean": 0.348,
+          "SR_std": 0.011,
+          "CR_mean": 0.196
+        },
+        "test/level_4": {
+          "SR_mean": 0.516,
+          "SR_std": 0.0358,
+          "CR_mean": 0.408
+        },
+        "test_barn": {
+          "SR_mean": 0.172,
+          "SR_std": 0.0179,
+          "CR_mean": 0.724
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.648,
+          "SR_std": 0.0115,
+          "CR_mean": 0.189
+        }
+      }
+    },
+    "Decision #31 (5% / 2%)": {
+      "lidar_noise_std": 0.05,
+      "wheel_slip_std": 0.02,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.968,
+          "SR_std": 0.0303,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.728,
+          "SR_std": 0.0179,
+          "CR_mean": 0.172
+        },
+        "test/level_3": {
+          "SR_mean": 0.352,
+          "SR_std": 0.0303,
+          "CR_mean": 0.208
+        },
+        "test/level_4": {
+          "SR_mean": 0.508,
+          "SR_std": 0.011,
+          "CR_mean": 0.408
+        },
+        "test_barn": {
+          "SR_mean": 0.168,
+          "SR_std": 0.0228,
+          "CR_mean": 0.708
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.639,
+          "SR_std": 0.0134,
+          "CR_mean": 0.197
+        }
+      }
+    },
+    "Harsh (10% / 5%)": {
+      "lidar_noise_std": 0.1,
+      "wheel_slip_std": 0.05,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 0.94,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.732,
+          "SR_std": 0.0268,
+          "CR_mean": 0.168
+        },
+        "test/level_3": {
+          "SR_mean": 0.396,
+          "SR_std": 0.0297,
+          "CR_mean": 0.168
+        },
+        "test/level_4": {
+          "SR_mean": 0.516,
+          "SR_std": 0.0518,
+          "CR_mean": 0.356
+        },
+        "test_barn": {
+          "SR_mean": 0.168,
+          "SR_std": 0.0415,
+          "CR_mean": 0.76
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.646,
+          "SR_std": 0.0178,
+          "CR_mean": 0.173
+        }
+      }
+    }
+  },
+  "GA B1 (seed 9)": {
+    "Clean (0% / 0%)": {
+      "lidar_noise_std": 0.0,
+      "wheel_slip_std": 0.0,
+      "n_trials": 1,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.84,
+          "SR_std": 0.0,
+          "CR_mean": 0.14
+        },
+        "test/level_3": {
+          "SR_mean": 0.48,
+          "SR_std": 0.0,
+          "CR_mean": 0.12
+        },
+        "test/level_4": {
+          "SR_mean": 0.46,
+          "SR_std": 0.0,
+          "CR_mean": 0.32
+        },
+        "test_barn": {
+          "SR_mean": 0.26,
+          "SR_std": 0.0,
+          "CR_mean": 0.7
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.695,
+          "SR_std": 0.0,
+          "CR_mean": 0.145
+        }
+      }
+    },
+    "Mild (2.5% / 1%)": {
+      "lidar_noise_std": 0.025,
+      "wheel_slip_std": 0.01,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.864,
+          "SR_std": 0.0167,
+          "CR_mean": 0.112
+        },
+        "test/level_3": {
+          "SR_mean": 0.472,
+          "SR_std": 0.0179,
+          "CR_mean": 0.104
+        },
+        "test/level_4": {
+          "SR_mean": 0.44,
+          "SR_std": 0.0,
+          "CR_mean": 0.316
+        },
+        "test_barn": {
+          "SR_mean": 0.304,
+          "SR_std": 0.0089,
+          "CR_mean": 0.636
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.694,
+          "SR_std": 0.0065,
+          "CR_mean": 0.133
+        }
+      }
+    },
+    "Decision #31 (5% / 2%)": {
+      "lidar_noise_std": 0.05,
+      "wheel_slip_std": 0.02,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.872,
+          "SR_std": 0.011,
+          "CR_mean": 0.104
+        },
+        "test/level_3": {
+          "SR_mean": 0.484,
+          "SR_std": 0.0167,
+          "CR_mean": 0.104
+        },
+        "test/level_4": {
+          "SR_mean": 0.448,
+          "SR_std": 0.011,
+          "CR_mean": 0.308
+        },
+        "test_barn": {
+          "SR_mean": 0.344,
+          "SR_std": 0.0358,
+          "CR_mean": 0.608
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.701,
+          "SR_std": 0.0082,
+          "CR_mean": 0.129
+        }
+      }
+    },
+    "Harsh (10% / 5%)": {
+      "lidar_noise_std": 0.1,
+      "wheel_slip_std": 0.05,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.852,
+          "SR_std": 0.0303,
+          "CR_mean": 0.112
+        },
+        "test/level_3": {
+          "SR_mean": 0.416,
+          "SR_std": 0.0329,
+          "CR_mean": 0.112
+        },
+        "test/level_4": {
+          "SR_mean": 0.388,
+          "SR_std": 0.0228,
+          "CR_mean": 0.34
+        },
+        "test_barn": {
+          "SR_mean": 0.356,
+          "SR_std": 0.0167,
+          "CR_mean": 0.584
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.664,
+          "SR_std": 0.0065,
+          "CR_mean": 0.141
+        }
+      }
+    }
+  },
+  "Rule B4": {
+    "Clean (0% / 0%)": {
+      "lidar_noise_std": 0.0,
+      "wheel_slip_std": 0.0,
+      "n_trials": 1,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.44,
+          "SR_std": 0.0,
+          "CR_mean": 0.2
+        },
+        "test/level_3": {
+          "SR_mean": 0.1,
+          "SR_std": 0.0,
+          "CR_mean": 0.2
+        },
+        "test/level_4": {
+          "SR_mean": 0.02,
+          "SR_std": 0.0,
+          "CR_mean": 0.4
+        },
+        "test_barn": {
+          "SR_mean": 0.2,
+          "SR_std": 0.0,
+          "CR_mean": 0.16
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.39,
+          "SR_std": 0.0,
+          "CR_mean": 0.2
+        }
+      }
+    },
+    "Mild (2.5% / 1%)": {
+      "lidar_noise_std": 0.025,
+      "wheel_slip_std": 0.01,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.48,
+          "SR_std": 0.02,
+          "CR_mean": 0.188
+        },
+        "test/level_3": {
+          "SR_mean": 0.12,
+          "SR_std": 0.0141,
+          "CR_mean": 0.18
+        },
+        "test/level_4": {
+          "SR_mean": 0.02,
+          "SR_std": 0.0,
+          "CR_mean": 0.408
+        },
+        "test_barn": {
+          "SR_mean": 0.22,
+          "SR_std": 0.0316,
+          "CR_mean": 0.192
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.405,
+          "SR_std": 0.005,
+          "CR_mean": 0.194
+        }
+      }
+    },
+    "Decision #31 (5% / 2%)": {
+      "lidar_noise_std": 0.05,
+      "wheel_slip_std": 0.02,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.488,
+          "SR_std": 0.0228,
+          "CR_mean": 0.192
+        },
+        "test/level_3": {
+          "SR_mean": 0.132,
+          "SR_std": 0.011,
+          "CR_mean": 0.2
+        },
+        "test/level_4": {
+          "SR_mean": 0.012,
+          "SR_std": 0.0179,
+          "CR_mean": 0.412
+        },
+        "test_barn": {
+          "SR_mean": 0.224,
+          "SR_std": 0.0167,
+          "CR_mean": 0.172
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.408,
+          "SR_std": 0.011,
+          "CR_mean": 0.201
+        }
+      }
+    },
+    "Harsh (10% / 5%)": {
+      "lidar_noise_std": 0.1,
+      "wheel_slip_std": 0.05,
+      "n_trials": 5,
+      "sets": {
+        "test/level_1": {
+          "SR_mean": 1.0,
+          "SR_std": 0.0,
+          "CR_mean": 0.0
+        },
+        "test/level_2": {
+          "SR_mean": 0.484,
+          "SR_std": 0.0434,
+          "CR_mean": 0.14
+        },
+        "test/level_3": {
+          "SR_mean": 0.116,
+          "SR_std": 0.0089,
+          "CR_mean": 0.248
+        },
+        "test/level_4": {
+          "SR_mean": 0.004,
+          "SR_std": 0.0089,
+          "CR_mean": 0.448
+        },
+        "test_barn": {
+          "SR_mean": 0.216,
+          "SR_std": 0.0167,
+          "CR_mean": 0.128
+        },
+        "mean_levels_1_4": {
+          "SR_mean": 0.401,
+          "SR_std": 0.0129,
+          "CR_mean": 0.209
+        }
+      }
+    }
+  }
+}

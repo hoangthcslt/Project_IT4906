@@ -98,8 +98,14 @@ def run_episode(policy, map_path: str, opts: dict) -> dict:
     m = load_map(map_path)
     progress = opts.get("progress", "geodesic")
     geo = _geodesic(map_path, opts.get("geo_cache", DEFAULT_CACHE_DIR)) if progress == "geodesic" else None
-    env = RobotNavEnv(map_data=m, geodesic=geo)
-    obs, _ = env.reset()
+    env = RobotNavEnv(
+        map_data=m,
+        geodesic=geo,
+        lidar_subrays=int(opts.get("lidar_subrays", 1)),
+        lidar_noise_std=float(opts.get("lidar_noise_std", 0.0)),
+        wheel_slip_std=float(opts.get("wheel_slip_std", 0.0)),
+    )
+    obs, _ = env.reset(seed=opts.get("env_seed"))
     if hasattr(policy, "reset"):
         policy.reset()      # mạng hồi quy: xóa trạng thái mỗi lượt (Decision #13)
     terminated = truncated = False
