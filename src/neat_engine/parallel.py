@@ -5,13 +5,10 @@ Chạy các lượt (episode) trên nhiều tiến trình bằng multiprocessing
 "spawn" (chạy được trên Windows). Dùng chung cho NEATRunner, GA/baseline
 (scripts/run_baselines.py) và scripts/evaluate.py.
 
-Thiết kế (theo bảng "Biến cố có thể gặp" của báo cáo):
-- neat.ParallelEvaluator chỉ trả một số fitness cho mỗi genome, không trả được
-  vị trí cuối, số bước, va chạm cần cho novelty, nên dùng Pool riêng.
-- Tiến trình cha chỉ gửi genome (hoặc vector trọng số) và ĐƯỜNG DẪN bản đồ.
-  Mỗi worker tự nạp config NEAT, bản đồ và trường geodesic rồi giữ trong bộ nhớ,
-  không pickle cả config (pickle config làm lệch bộ đếm khóa nút).
-- Lượt chạy tất định (không có nhiễu), nên kết quả không phụ thuộc số worker.
+Hỗ trợ cả 3 backend:
+- "cpu" (mặc định): ParallelEvaluator từng lượt (hỗ trợ cả noise Sim-to-Real, subrays, Rule B4)
+- "batch": NumPy theo lô (src/batch), trùng từng bit với "cpu"
+- "gpu": CUDA/CuPy kernel (--fmad=false), trùng từng bit với "cpu"
 """
 
 from __future__ import annotations
@@ -24,6 +21,7 @@ from typing import Any, Iterable, Optional
 import numpy as np
 
 from src.env.geodesic import DEFAULT_CACHE_DIR, ensure_cached, get_geodesic
+from src.env.kinematics import LIDAR_MODE, LIDAR_NUM_RAYS, ROBOT, SECTOR_LAYOUT, robot_settings_from_env
 from src.env.robot_env import RobotNavEnv
 from src.neat_engine.evaluator import compute_episode_fitness
 
@@ -132,11 +130,7 @@ _PREFETCHED: set[str] = set()
 
 
 def prefetch_geodesic(map_paths: Iterable[str], opts: dict) -> None:
-    """Tính sẵn (ở tiến trình cha) trường geodesic của các bản đồ sắp dùng.
-
-    Mọi genome trong một thế hệ chạy cùng bộ bản đồ, nên nếu để worker tự tính thì
-    mọi worker tính trùng cùng một bản đồ và tranh nhau ghi cùng file đệm.
-    """
+    """Tính sẵn (ở tiến trình cha) trường geodesic của các bản đồ sắp dùng."""
     if opts.get("progress", "geodesic") != "geodesic":
         return
     cache = opts.get("geo_cache", DEFAULT_CACHE_DIR)
@@ -161,7 +155,13 @@ class ParallelEvaluator:
         self.workers = max(1, int(workers))
         self.pool = None
         if self.workers > 1:
-            # Mỗi worker một luồng BLAS, tránh 4 worker x 16 luồng tranh nhau CPU
+            env_sensor = robot_settings_from_env()
+            have = (ROBOT, LIDAR_MODE, LIDAR_NUM_RAYS, SECTOR_LAYOUT)
+            if env_sensor != have:
+                raise RuntimeError(
+                    f"robot / cảm biến đã import là {have}, nhưng NEAT_ROBOT / NEAT_LIDAR_MODE / NEAT_LIDAR_N / "
+                    f"NEAT_SECTOR_LAYOUT nay cho {env_sensor}: đặt các biến TRƯỚC khi import src"
+                )
             for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
                 os.environ.setdefault(var, "1")
             self.pool = mp.get_context("spawn").Pool(self.workers)
@@ -196,9 +196,62 @@ class ParallelEvaluator:
         return False
 
 
+# ── Chọn cách đánh giá (tùy chọn chạy theo lô; mặc định không đổi) ─────────
+EVAL_BACKENDS = ("cpu", "batch", "gpu")
+_BACKEND_ALIASES = {"process": "cpu", "pool": "cpu", "numpy": "batch", "cuda": "gpu"}
+
+
+def resolve_backend(backend: Optional[str] = None) -> str:
+    """Tên backend: tham số tường minh, nếu không có thì biến môi trường NEAT_EVAL_BACKEND, mặc định 'cpu'."""
+    raw = backend if backend is not None else os.environ.get("NEAT_EVAL_BACKEND", "")
+    name = str(raw).strip().lower() or "cpu"
+    name = _BACKEND_ALIASES.get(name, name)
+    if name not in EVAL_BACKENDS:
+        raise ValueError(f"backend={raw!r}: chỉ nhận {EVAL_BACKENDS} (tham số hoặc NEAT_EVAL_BACKEND)")
+    return name
+
+
+def check_backend_options(name: str, options: Optional[dict]) -> dict:
+    """Tùy chọn của BatchEvaluator; exact=False (chế độ device, không trùng bit) chỉ nhận với 'gpu'."""
+    options = dict(options or {})
+    if not options.get("exact", True) and name != "gpu":
+        raise ValueError("chế độ không exact (--inexact) chỉ dùng với backend gpu")
+    return options
+
+
+def make_evaluator(workers: int = 1, backend: Optional[str] = None, **options):
+    """Dựng bộ đánh giá có giao diện của ParallelEvaluator (map, close, with)."""
+    name = resolve_backend(backend)
+    strict = options.pop("strict", None)
+    options = check_backend_options(name, options)
+    if name == "cpu":
+        return ParallelEvaluator(workers)
+    if strict is None:
+        strict = os.environ.get("NEAT_EVAL_STRICT", "").strip().lower() in ("1", "true", "yes", "on")
+    from src.batch.evaluator import BatchEvaluator, NumericsMismatch
+    try:
+        return BatchEvaluator(workers=workers, device="cpu" if name == "batch" else "gpu", **options)
+    except NumericsMismatch as e:
+        if strict:
+            raise
+        import warnings
+        msg = (f"backend {name}: tự kiểm không đạt ({e}); lần chạy này dùng ParallelEvaluator (từng lượt, "
+               f"{max(1, int(workers))} worker), chậm hơn nhiều")
+        print(f"CẢNH BÁO: {msg}", flush=True)
+        warnings.warn(msg, RuntimeWarning, stacklevel=2)
+        ev = ParallelEvaluator(workers)
+        ev.backend = f"{name}->cpu"
+        return ev
+
+
+def backend_label(evaluator) -> str:
+    """Nhãn backend thực dùng ('cpu' với ParallelEvaluator); summary.json chỉ ghi khi khác 'cpu'."""
+    return getattr(evaluator, "backend", "cpu")
+
+
 # ── Tổng hợp chỉ số ────────────────────────────────────────────────────────
 def summarize(results: list[dict], dt: float = 0.1) -> dict:
-    """SR, CR, tỉ lệ hết giờ, SPL, MTT (giây, chỉ lượt thành công), fitness trung bình."""
+    """SR, CR, TC, tỉ lệ hết giờ, SPL, MTT (giây, chỉ lượt thành công), fitness trung bình."""
     n = len(results)
     if n == 0:
         return {"n": 0}
@@ -210,6 +263,7 @@ def summarize(results: list[dict], dt: float = 0.1) -> dict:
         "n": n,
         "SR": round(float(succ.mean()), 4),
         "CR": round(float(col.mean()), 4),
+        "TC": int(col.sum()),
         "timeout": round(float((~succ & ~col).mean()), 4),
         "SPL": round(float(np.mean(spl)), 4),
         "MTT": round(float(steps[succ].mean() * dt), 2) if succ.any() else None,

@@ -3,29 +3,14 @@ RobotNavEnv — Gymnasium Environment for 2-D Robot Navigation
 ==============================================================
 A differential-drive robot must navigate from *start* to *goal*
 inside a 10 m × 10 m arena cluttered with static obstacles,
-using only 12 local LiDAR rays and relative goal bearing.
+using only local LiDAR readings and relative goal bearing.
 
-Observation space (15-D continuous)
------------------------------------
-  0–11 : proximity indices  (0 = safe, 1 = contact)
-  12   : normalised distance to goal  ρ ∈ [0, 1]
-  13   : sin(φ)  — heading-to-goal angle
-  14   : cos(φ)  — heading-to-goal angle
-
-Action space (2-D continuous)
-------------------------------
-  [oL, oR] ∈ [-1, 1]²  →  left / right wheel commands
-
-Episode termination
--------------------
-  terminated = collision  OR  goal reached
-  truncated  = step_count ≥ MAX_STEPS
-
-Reference
----------
-- brainstorm/01_env/gymnasium_api.md  (Decisions #6, #7)
-- brainstorm/01_env/ray_casting.md    (Decisions #1–#3)
-- brainstorm/02_neat/fitness_design.md (Decisions #8, #9)
+Supports:
+- Default robot (r = 0.25 m, 12 point rays, 500 steps) — bit-exact with src/batch
+- TurtleBot3 Waffle Pi (NEAT_ROBOT=waffle, NEAT_LIDAR_MODE=sector, 1000 steps)
+- Analytical Sector LiDAR (NEAT_LIDAR_MODE=sector, NEAT_LIDAR_N=N, NEAT_SECTOR_LAYOUT=e32)
+- Optional discrete sub-ray pooling (lidar_subrays > 1) & Sim-to-Real noise
+  (lidar_noise_std, wheel_slip_std — default 0.0 for deterministic bit-exact mode)
 """
 
 from __future__ import annotations
@@ -38,8 +23,9 @@ import numpy as np
 
 from src.env.kinematics import (
     ROBOT_RADIUS, WHEEL_BASE, V_MAX, DT, MAX_STEPS,
-    GOAL_RADIUS, LIDAR_MAX_RANGE, LIDAR_NUM_RAYS,
+    GOAL_RADIUS, LIDAR_MAX_RANGE, LIDAR_NUM_RAYS, LIDAR_MODE,
     ARENA_DIAGONAL, step_kinematics, is_spinning,
+    ROBOT, SECTOR_LAYOUT, COLL_RADIUS, BODY_OFFSET, waffle_step,
 )
 from src.env.lidar import FastLiDAR2D
 from src.env.collision import check_collision
@@ -63,17 +49,6 @@ class RobotNavEnv(gym.Env):
         lidar_noise_std: float = 0.0,
         wheel_slip_std: float = 0.0,
     ):
-        """
-        geodesic : GeodesicField, optional
-            Trường khoảng cách theo đường đi thật (src.env.geodesic). Khi có, info cuối
-            lượt chứa thêm "g0" và "g_min" để đo tiến độ theo đường đi (sửa L26).
-        lidar_subrays : int
-            Số tia con mỗi vùng góc LiDAR (1 = tia điểm gốc; >1 = Sector Min-Pooling).
-        lidar_noise_std : float
-            Độ lệch chuẩn nhiễu Gauss cộng vào 12 tia LiDAR (Decision #31: 0.05).
-        wheel_slip_std : float
-            Độ lệch chuẩn nhiễu trượt bánh xe cộng vào [oL, oR] (Decision #31: 0.02).
-        """
         super().__init__()
 
         # ── Map data ──────────────────────────────────────────────────
@@ -92,20 +67,26 @@ class RobotNavEnv(gym.Env):
         self._geo = geodesic
         self.g0: float | None = None
         self.g_min: float | None = None
+
+        # ── Optional Sim-to-Real noise & sub-ray pooling (default OFF) ─
         self.lidar_subrays: int = max(1, int(lidar_subrays))
         self.lidar_noise_std: float = max(0.0, float(lidar_noise_std))
         self.wheel_slip_std: float = max(0.0, float(wheel_slip_std))
+        self._noise_rng: np.random.Generator = np.random.default_rng()
 
         # ── Spaces ────────────────────────────────────────────────────
         self.action_space = spaces.Box(
             low=-1.0, high=1.0, shape=(2,), dtype=np.float32,
         )
         self.observation_space = spaces.Box(
-            low=-1.0, high=1.0, shape=(15,), dtype=np.float32,
+            low=-1.0, high=1.0, shape=(LIDAR_NUM_RAYS + 3,), dtype=np.float32,
         )
 
         # ── Internals ────────────────────────────────────────────────
-        self._lidar = FastLiDAR2D(LIDAR_NUM_RAYS, LIDAR_MAX_RANGE, subrays_per_sector=self.lidar_subrays)
+        self._lidar = FastLiDAR2D(
+            LIDAR_NUM_RAYS, LIDAR_MAX_RANGE, LIDAR_MODE, SECTOR_LAYOUT,
+            subrays_per_sector=self.lidar_subrays,
+        )
         self._renderer = Renderer(render_mode)
         self.render_mode = render_mode
 
@@ -130,6 +111,8 @@ class RobotNavEnv(gym.Env):
         options: dict[str, Any] | None = None,
     ) -> tuple[np.ndarray, dict]:
         super().reset(seed=seed)
+        if self.lidar_noise_std > 0.0 or self.wheel_slip_std > 0.0:
+            self._noise_rng = np.random.default_rng(seed)
 
         self.pos = self.start_pos.copy()
         self.theta = self.start_heading
@@ -150,27 +133,33 @@ class RobotNavEnv(gym.Env):
         self, action: np.ndarray
     ) -> tuple[np.ndarray, float, bool, bool, dict]:
         self.step_count += 1
-        act = np.clip(action, -1.0, 1.0)
         if self.wheel_slip_std > 0.0:
-            act = np.clip(act + self.np_random.normal(0.0, self.wheel_slip_std, size=2), -1.0, 1.0)
-        oL, oR = float(act[0]), float(act[1])
+            slip = 1.0 + self._noise_rng.normal(0.0, self.wheel_slip_std, size=2)
+            action = np.clip(np.asarray(action, dtype=np.float32) * slip.astype(np.float32), -1.0, 1.0)
 
-        # ── Kinematics ────────────────────────────────────────────────
-        vL = V_MAX * oL
-        vR = V_MAX * oR
+        if ROBOT == "waffle":
+            # Waffle: động học (v, w) + kẹp bánh, va chạm ở tâm thân (r = COLL_RADIUS)
+            collided = self._move_waffle(action)
+        else:
+            oL, oR = np.clip(action, -1.0, 1.0)
 
-        if is_spinning(vL, vR):
-            self.spin_count += 1
+            # ── Kinematics ────────────────────────────────────────────────
+            vL = V_MAX * oL
+            vR = V_MAX * oR
 
-        x_new, y_new, theta_new = step_kinematics(
-            self.pos[0], self.pos[1], self.theta, oL, oR,
-        )
-        self.pos = np.array([x_new, y_new])
-        self.theta = theta_new
-        self.trajectory.append(self.pos.copy())
+            if is_spinning(vL, vR):
+                self.spin_count += 1
 
-        # ── Collision & goal check ────────────────────────────────────
-        collided = check_collision(self.pos, self.segments, ROBOT_RADIUS)
+            x_new, y_new, theta_new = step_kinematics(
+                self.pos[0], self.pos[1], self.theta, oL, oR,
+            )
+            self.pos = np.array([x_new, y_new])
+            self.theta = theta_new
+            self.trajectory.append(self.pos.copy())
+
+            # ── Collision & goal check ────────────────────────────────────
+            collided = check_collision(self.pos, self.segments, ROBOT_RADIUS)
+
         dist_to_goal = float(np.linalg.norm(self.pos - self.goal_pos))
         self.d_min = min(self.d_min, dist_to_goal)
         reached_goal = dist_to_goal <= GOAL_RADIUS
@@ -179,8 +168,7 @@ class RobotNavEnv(gym.Env):
 
         terminated = collided or reached_goal
         truncated = (self.step_count >= MAX_STEPS) and (not terminated)
-        # L20: bước vừa tới đích vừa chạm vật cản tính là tới đích, không đếm thêm
-        # một lần va chạm (trước đây fitness cộng +10 và trừ 2, SR và CR đếm trùng).
+        # L20: bước vừa tới đích vừa chạm vật cản tính là tới đích, không đếm thêm va chạm
         is_collision = collided and not reached_goal
 
         # ── Observation ───────────────────────────────────────────────
@@ -199,12 +187,33 @@ class RobotNavEnv(gym.Env):
             "d0": self.d0,
         }
         if self._geo is not None:
-            info["g0"] = self.g0          # khoảng cách theo đường đi lúc xuất phát
-            info["g_min"] = self.g_min    # nhỏ nhất đạt được trong lượt
+            info["g0"] = self.g0
+            info["g_min"] = self.g_min
 
-        # Reward is unused — NEAT evaluates fitness *after* the episode
         reward = 0.0
         return obs, reward, terminated, truncated, info
+
+    # ================================================================== #
+    #  Waffle (NEAT_ROBOT=waffle)                                          #
+    # ================================================================== #
+
+    def body_center(self) -> np.ndarray:
+        """Tâm thân: lùi BODY_OFFSET sau tâm quay theo hướng thân."""
+        th = float(self.theta)
+        return np.array([self.pos[0] - BODY_OFFSET * np.cos(th), self.pos[1] - BODY_OFFSET * np.sin(th)])
+
+    def _move_waffle(self, action) -> bool:
+        """Một bước Waffle bằng kinematics.waffle_step với lô 1 lượt; trả cờ va chạm ở tư thế mới."""
+        a32 = np.asarray(action, dtype=np.float32).reshape(1, 2)
+        th32 = np.array([self.theta], dtype=np.float32)
+        xn, yn, th, spin = waffle_step(np, np.cos, np.sin, np.array([self.pos[0]]), np.array([self.pos[1]]),
+                                       th32, a32)
+        if spin[0]:
+            self.spin_count += 1
+        self.pos = np.array([xn[0], yn[0]])
+        self.theta = th[0]
+        self.trajectory.append(self.pos.copy())
+        return check_collision(self.body_center(), self.segments, COLL_RADIUS)
 
     def render(self) -> np.ndarray | None:
         if self.render_mode is None:
@@ -231,27 +240,16 @@ class RobotNavEnv(gym.Env):
     # ================================================================== #
 
     def _get_obs(self) -> np.ndarray:
-        """Build the 15-D observation vector.
-
-        Layout
-        ------
-        [0..11]  LiDAR proximity  (0 = safe, 1 = touching)
-        [12]     normalised distance to goal  ρ
-        [13]     sin(φ)  heading-to-goal angle
-        [14]     cos(φ)  heading-to-goal angle
-        """
-        # LiDAR proximity (12-D)
-        proximity = self._lidar.cast_rays(
-            self.pos, self.theta, self.segments,
+        """Build the (N + 3)-D observation vector."""
+        origin = self.body_center() if ROBOT == "waffle" else self.pos
+        proximity = self._lidar.scan(
+            origin, self.theta, self.segments,
         )
         if self.lidar_noise_std > 0.0:
-            proximity = np.clip(
-                proximity + self.np_random.normal(0.0, self.lidar_noise_std, size=proximity.shape),
-                0.0, 1.0,
-            ).astype(np.float32)
-        self._last_proximity = proximity       # cache for render
+            noise = self._noise_rng.normal(0.0, self.lidar_noise_std, size=proximity.shape)
+            proximity = np.clip(proximity + noise, 0.0, 1.0).astype(np.float32)
+        self._last_proximity = proximity
 
-        # Relative goal bearing (3-D)
         diff = self.goal_pos - self.pos
         dist = float(np.linalg.norm(diff))
         rho = np.clip(dist / ARENA_DIAGONAL, 0.0, 1.0)

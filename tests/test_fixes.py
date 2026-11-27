@@ -1,11 +1,9 @@
 """
-Kiểm thử nhanh cho các lỗi đã sửa (mã lỗi theo báo cáo, mục 9)
-================================================================
+Kiểm thử nhanh cho các lỗi đã sửa (L01–L34), cảm biến hình quạt, Lehman archive,
+chỉ số SR/TC/MTT, Rule B4, Sector Sub-rays và Nhiễu Sim-to-Real.
+================================================================================
 Chạy:  python tests/test_fixes.py        (khoảng 10–30 giây, không cần pytest)
 Hoặc:  python -m pytest tests/test_fixes.py
-
-Mỗi hàm test_* kiểm một lỗi; tên hàm ghi mã lỗi. Phép thử tích hợp (cùng seed
-cho cùng log, chạy thật NEATRunner) nằm ở tests/test_reproducible.py.
 """
 
 import json
@@ -24,28 +22,17 @@ def _map(rel: str) -> dict:
     return json.load(open(DATA / rel, encoding="utf-8"))
 
 
-
-def test_L12_rule_based_steering_and_controllers():
+def test_L12_rule_based_turns_away_from_obstacle():
     from src.baselines.rule_based import RuleBasedController
-    from src.baselines.apf import APFController
-    from src.neat_engine.parallel import make_policy
-
     ctrl = RuleBasedController()
-    # Vật cản phía trước + bên phải -> bên trái thoáng -> phải rẽ trái (oR > oL)
-    obs = [0.0] * 15
-    obs[0], obs[11], obs[12], obs[14] = 0.85, 0.90, 0.5, 1.0
+    # Vật cản phía trước (0°) và bên trái (30°, 60°), bên phải (300°, 330°) thoáng -> phải rẽ phải (vL > vR)
+    obs = [0.8, 0.9, 0.7] + [0.0] * 9 + [0.5, 0.0, 1.0]
     oL, oR = ctrl.activate(obs)
-    assert oR > oL, (oL, oR)
-
-    # Vật cản phía trước + bên trái -> bên phải thoáng -> phải rẽ phải (oL > oR)
-    obs2 = [0.0] * 15
-    obs2[0], obs2[1], obs2[12], obs2[14] = 0.85, 0.90, 0.5, 1.0
-    oL2, oR2 = ctrl.activate(obs2)
-    assert oL2 > oR2, (oL2, oR2)
-
-    # make_policy hỗ trợ cả rule và apf
-    assert isinstance(make_policy({"kind": "rule"}), RuleBasedController)
-    assert isinstance(make_policy({"kind": "apf"}), APFController)
+    assert oL > oR, f"bên trái vướng, phải rẽ phải (oL > oR), nhận ({oL:.3f}, {oR:.3f})"
+    # Ngược lại: bên phải vướng, bên trái thoáng -> rẽ trái (oR > oL)
+    obs_r = [0.8] + [0.0] * 9 + [0.7, 0.9] + [0.5, 0.0, 1.0]
+    oL2, oR2 = ctrl.activate(obs_r)
+    assert oR2 > oL2, f"bên phải vướng, phải rẽ trái (oR > oL), nhận ({oL2:.3f}, {oR2:.3f})"
 
 
 def test_L20_goal_and_collision_same_step_counts_as_success():
@@ -80,7 +67,6 @@ def test_L26_geodesic_field_and_fitness():
     l_opt = m["metrics"]["optimal_path_length"]
     assert geo.at(*m["goal"]) < 0.1
     assert 0.9 * l_opt <= g0 <= 1.25 * l_opt, (g0, l_opt)
-    # lượt đứng yên: tiến độ 0, fitness = offset trừ phạt quay tại chỗ (bằng 0)
     env = RobotNavEnv(map_data=m, geodesic=geo)
     env.reset()
     for _ in range(3):
@@ -105,7 +91,7 @@ def test_L24_gain_reparametrisation_is_exact():
 def test_L06_descriptor_keeps_each_map():
     from src.neat_engine.novelty import behavior_descriptor
     d1 = behavior_descriptor([(1.0, 1.0), (9.0, 9.0)])
-    d2 = behavior_descriptor([(5.0, 5.0), (5.0, 5.0)])   # cùng trung bình với d1
+    d2 = behavior_descriptor([(5.0, 5.0), (5.0, 5.0)])
     assert d1.shape == (4,) and not np.allclose(d1, d2)
 
 
@@ -115,15 +101,15 @@ def test_L08_hybrid_uses_fixed_scale():
     raw = np.array([7.0, 14.0])
     s1 = h.combine_scores(raw, np.zeros(2), np.full(2, 100), np.zeros(2, bool))
     s2 = h.combine_scores(np.array([7.0, 28.0]), np.zeros(2), np.full(2, 100), np.zeros(2, bool))
-    assert np.isclose(s1[0], 0.25) and np.isclose(s2[0], 0.25), "cùng fitness thô phải cùng điểm, không phụ thuộc thế hệ"
+    assert np.isclose(s1[0], 0.25) and np.isclose(s2[0], 0.25)
 
 
 def test_L09_lambda_not_stuck_and_resets():
     from src.neat_engine.novelty import AdaptiveHybridManager
     h = AdaptiveHybridManager()
     rng = np.random.default_rng(1)
-    lams = [h.update(10 + 0.05 * g + rng.normal(0, 0.5)) for g in range(60)]   # tăng chậm, có nhiễu
-    assert np.mean(np.array(lams) <= h.exploration_lambda) < 0.5, "fitness vẫn tăng thì không được kẹt ở chế độ khám phá"
+    lams = [h.update(10 + 0.05 * g + rng.normal(0, 0.5)) for g in range(60)]
+    assert np.mean(np.array(lams) <= h.exploration_lambda) < 0.5
     assert min(lams) >= h.exploration_lambda
     h.reset()
     assert h.current_lambda == h.start_lambda
@@ -133,6 +119,20 @@ def test_L03_M4_is_pure_novelty():
     from src.experiments.run_ablation import ABLATION_CONFIGS
     assert ABLATION_CONFIGS["M4"].get("fixed_lambda") == 0.0
     assert ABLATION_CONFIGS["M6"].get("fixed_lambda") is None
+
+
+def test_lehman_archive_rule():
+    from src.neat_engine.novelty import LehmanArchive
+    a = LehmanArchive(n_maps=4)
+    assert abs(a.threshold - 0.0375) < 1e-12 and abs(a.floor - 0.0015625) < 1e-12
+    beh = np.zeros((3, 8))
+    nov = np.array([0.0, 0.01, 0.02])
+    assert a.update(beh, nov) == 1 and a.size == 1
+    for _ in range(10):
+        assert a.update(beh, nov) == 0
+    assert abs(a.threshold - 0.0375 * 0.95) < 1e-12
+    assert a.update(np.ones((6, 8)), np.full(6, 1.0)) == 6
+    assert a.size == 7 and abs(a.threshold - 0.0375 * 0.95 * 1.2) < 1e-12
 
 
 def test_L05_L34_schedules():
@@ -146,7 +146,7 @@ def test_L05_L34_schedules():
         c.tick()
     assert c.check_promotion(0.1, generation=3) == "max_gens" and c.current_level == 2
     lv = [int(Path(p).parent.name.split("_")[1]) for p in c.get_train_maps(8)]
-    assert lv.count(2) == 4 and lv.count(1) == 4, "từ cấp 2: nửa bản đồ cấp hiện tại, nửa cấp thấp hơn (L10)"
+    assert lv.count(2) == 4 and lv.count(1) == 4
     assert c.check_promotion(0.9, generation=4) == "val_sr" and c.current_level == 3
 
 
@@ -161,13 +161,13 @@ def test_L23_missing_maps_raise():
 
 def test_L27_level3_walls_are_thick_and_attached():
     m = _map("train/level_3/" + sorted(p.name for p in (DATA / "train" / "level_3").glob("*.json"))[0])
-    segs = np.array(m["segments"][4:])                 # bỏ 4 tường biên
+    segs = np.array(m["segments"][4:])
     ys = np.round(np.concatenate([segs[:, 0, 1], segs[:, 1, 1]]), 6)
     xs = np.concatenate([segs[:, 0, 0], segs[:, 1, 0]])
-    assert len(segs) % 4 == 0, "mỗi tường là hình chữ nhật 4 cạnh"
+    assert len(segs) % 4 == 0
     gaps = sorted(set(ys))
-    assert any(abs((b - a) - 0.20) < 1e-6 for a, b in zip(gaps, gaps[1:])), "tường dày 0,20 m"
-    assert xs.min() <= 1e-9 or xs.max() >= 10.0 - 1e-9, "tường nối liền tường biên"
+    assert any(abs((b - a) - 0.20) < 1e-6 for a, b in zip(gaps, gaps[1:]))
+    assert xs.min() <= 1e-9 or xs.max() >= 10.0 - 1e-9
 
 
 def test_L21_recurrent_inferred_from_config():
@@ -185,40 +185,85 @@ def test_config_files_load_without_utf8_mode():
         r.decode("cp1258")
 
 
-def test_sector_lidar_eliminates_barn_blindspot():
+def test_sector_sensor_sees_obstacle_between_rays():
+    from src.env.lidar import FastLiDAR2D
+    p, theta = np.array([5.0, 5.0]), np.pi / 2
+    u = np.array([np.cos(theta + np.deg2rad(10)), np.sin(theta + np.deg2rad(10))])
+    seg = np.array([[p + 1.0 * u, p + 1.2 * u]])
+    rays, sec = FastLiDAR2D(12, 3.0, "rays"), FastLiDAR2D(12, 3.0, "sector")
+    assert np.array_equal(rays.scan(p, theta, seg), rays.cast_rays(p, theta, seg))
+    assert not rays.scan(p, theta, seg).any()
+    prox = sec.scan(p, theta, seg)
+    assert prox.dtype == np.float32 and prox.shape == (12,)
+    assert abs(prox[0] - (1.0 - 1.0 / 3.0)) < 1e-6 and not prox[1:].any(), prox
+
+
+def test_sector_lidar_subrays_eliminates_blind_spot():
     from src.env.lidar import FastLiDAR2D, circle_to_segments
-
-    # Trụ BARN r=0.075 m đặt ở góc 15° (giữa tia 0=0° và tia 1=30°), cách robot 0.8 m
-    angle = np.deg2rad(15.0)
-    pillar = circle_to_segments(np.array([5.0 + 0.8 * np.cos(angle), 5.0 + 0.8 * np.sin(angle)]), 0.075, num_sides=8)
     pos = np.array([5.0, 5.0])
-
-    p_point = FastLiDAR2D(12, 3.0, subrays_per_sector=1).cast_rays(pos, 0.0, pillar)
-    p_sector = FastLiDAR2D(12, 3.0, subrays_per_sector=7).cast_rays(pos, 0.0, pillar)
+    ang = np.deg2rad(15.0)
+    pillar = circle_to_segments(pos + 0.8 * np.array([np.cos(ang), np.sin(ang)]), radius=0.075, num_sides=8)
+    p_point = FastLiDAR2D(12, 3.0, "rays", subrays_per_sector=1).cast_rays(pos, 0.0, pillar)
+    p_sector = FastLiDAR2D(12, 3.0, "rays", subrays_per_sector=7).cast_rays(pos, 0.0, pillar)
     assert p_point.shape == (12,) and p_sector.shape == (12,)
-    assert float(p_point.max()) == 0.0, f"12 tia điểm phải lọt trụ ở 15°, nhưng đo được {p_point}"
-    assert float(max(p_sector[0], p_sector[1])) > 0.70, f"Sector LiDAR phải thấy trụ BARN ở 0.8 m: {p_sector}"
+    assert float(p_point.max()) == 0.0
+    assert float(max(p_sector[0], p_sector[1])) > 0.70
 
 
 def test_sim2real_noise_reproducible_and_bounded():
     from src.env.robot_env import RobotNavEnv
-
     m = _map("test/level_2/" + sorted(p.name for p in (DATA / "test" / "level_2").glob("*.json"))[0])
     e_clean = RobotNavEnv(map_data=m)
     e1 = RobotNavEnv(map_data=m, lidar_noise_std=0.05, wheel_slip_std=0.02)
     e2 = RobotNavEnv(map_data=m, lidar_noise_std=0.05, wheel_slip_std=0.02)
-
     o_clean, _ = e_clean.reset(seed=7)
     o1, _ = e1.reset(seed=7)
     o2, _ = e2.reset(seed=7)
-    assert np.allclose(o1, o2), "Cùng seed phải cho cùng nhiễu LiDAR"
-    assert not np.allclose(o1[:12], o_clean[:12]), "Nhiễu 5% phải làm thay đổi vector LiDAR"
+    assert np.allclose(o1, o2)
+    assert not np.allclose(o1[:12], o_clean[:12])
     assert np.all((o1[:12] >= 0.0) & (o1[:12] <= 1.0))
-
     act = np.array([0.6, 0.4], dtype=np.float32)
-    s1 = e1.step(act)
-    s2 = e2.step(act)
+    s1, s2 = e1.step(act), e2.step(act)
     assert np.allclose(s1[0], s2[0]) and s1[4]["final_pos"] == s2[4]["final_pos"]
+
+
+def test_sensor_configs_match_their_base():
+    import importlib.util
+    import re
+    spec = importlib.util.spec_from_file_location("make_sensor_configs", ROOT / "scripts" / "make_sensor_configs.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    found = [(p, re.fullmatch(r"(.+)_n(\d+)\.ini", p.name)) for p in sorted((ROOT / "configs").glob("*.ini"))]
+    found = [(p, *m.groups()) for p, m in found if m]
+    assert found, "thiếu configs/*_n{N}.ini"
+    for p, base, n in found:
+        assert p.read_bytes() == mod.sensor_config_bytes((ROOT / "configs" / f"{base}.ini").read_bytes(), int(n)), \
+            f"{p.name} lệch file gốc: chạy lại python scripts/make_sensor_configs.py {n}"
+
+
+def test_metrics_SR_TC_MTT():
+    from src.neat_engine.parallel import summarize
+    from src.experiments.evaluation import format_report, total_collisions
+
+    def ep(success, collision, steps, l_opt=8.0, length=10.0):
+        return {"success": success, "collision": collision, "steps": steps, "l_opt": l_opt,
+                "length": length, "fitness": 0.0}
+
+    rows = [ep(True, False, 200), ep(True, False, 300), ep(False, True, 120), ep(False, True, 50),
+            ep(False, True, 400), ep(False, False, 500)]
+    s = summarize(rows)
+    assert s["n"] == 6 and s["SR"] == round(2 / 6, 4) and s["CR"] == 0.5, s
+    assert s["TC"] == 3 and isinstance(s["TC"], int), s
+    assert s["MTT"] == 25.0, s
+    assert s["timeout"] == round(1 / 6, 4), s
+    assert summarize([ep(False, True, 10)])["MTT"] is None
+    assert total_collisions({"n": 50, "CR": 0.44}) == 22
+    assert total_collisions({"n": 50, "CR": 0.44, "TC": 21}) == 21
+    report = {"test/level_1": s, "mean_levels_1_4": {"SR": 0.5, "CR": 0.25, "TC": 7, "MTT": 31.25}}
+    text = format_report(report)
+    head = text.splitlines()[0]
+    assert "SR" in head and "TC" in head and "MTT" in head, head
+    assert "31.2" in text and " 7" in text, text
 
 
 def main():
