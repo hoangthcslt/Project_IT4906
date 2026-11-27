@@ -663,5 +663,120 @@
       }
     },
     "sector_wall_seconds": 546.4
+  },
+  "trained_comparison_150g": {
+    "generations": 150,
+    "train_episodes": 180000,
+    "seed": 0,
+    "point_subrays_1_seed0": {
+      "source": "docs/benchmark/benchmark_10seeds.json (R0 seed_0)",
+      "test/level_1": {
+        "n": 50,
+        "SR": 0.98
+      },
+      "test/level_2": {
+        "n": 50,
+        "SR": 0.54
+      },
+      "test/level_3": {
+        "n": 50,
+        "SR": 0.18
+      },
+      "test/level_4": {
+        "n": 50,
+        "SR": 0.32
+      },
+      "test_barn": {
+        "n": 50,
+        "SR": 0.16
+      },
+      "mean_levels_1_4": {
+        "SR": 0.505
+      }
+    },
+    "point_subrays_1_10seed_mean": {
+      "source": "docs/benchmark/benchmark_10seeds.json (R0 mean over n=10 seeds)",
+      "n_seeds": 10,
+      "test/level_1": {
+        "SR": 0.974
+      },
+      "test/level_2": {
+        "SR": 0.714
+      },
+      "test/level_3": {
+        "SR": 0.22
+      },
+      "test/level_4": {
+        "SR": 0.158
+      },
+      "test_barn": {
+        "SR": 0.214
+      },
+      "mean_levels_1_4": {
+        "SR": 0.5165,
+        "SR_median": 0.505
+      }
+    },
+    "sector_subrays_7_seed0": {
+      "run_dir": "output/compare_sector/R0_sector7_150g_seed0",
+      "champion_generation": 90,
+      "champion_val_mean": 0.54,
+      "champion_nodes": 5,
+      "champion_connections": 14,
+      "wall_seconds": 1970.6,
+      "workers": 12,
+      "test/level_1": {
+        "n": 50,
+        "SR": 1.0,
+        "CR": 0.0,
+        "timeout": 0.0,
+        "SPL": 0.6479,
+        "MTT": 24.92
+      },
+      "test/level_2": {
+        "n": 50,
+        "SR": 0.6,
+        "CR": 0.06,
+        "timeout": 0.34,
+        "SPL": 0.3908,
+        "MTT": 27.76
+      },
+      "test/level_3": {
+        "n": 50,
+        "SR": 0.22,
+        "CR": 0.06,
+        "timeout": 0.72,
+        "SPL": 0.1279,
+        "MTT": 35.15
+      },
+      "test/level_4": {
+        "n": 50,
+        "SR": 0.4,
+        "CR": 0.08,
+        "timeout": 0.52,
+        "SPL": 0.2502,
+        "MTT": 35.95
+      },
+      "test_barn": {
+        "n": 50,
+        "SR": 0.18,
+        "CR": 0.36,
+        "timeout": 0.46,
+        "SPL": 0.1505,
+        "MTT": 24.2
+      },
+      "test_lehman": {
+        "n": 2,
+        "SR": 0.0,
+        "CR": 1.0,
+        "timeout": 0.0,
+        "SPL": 0.0,
+        "MTT": null
+      },
+      "mean_levels_1_4": {
+        "SR": 0.555,
+        "CR": 0.05
+      }
+    }
   }
 }

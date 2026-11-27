@@ -3,7 +3,7 @@
 > **Học phần:** Tính toán tiến hóa — IT4906 (Đại học Bách khoa Hà Nội)  
 > **Đề tài:** Điều hướng robot tự hành trong môi trường có vật cản bằng Neuroevolution (NEAT)  
 > **Nhóm 3:** Nguyễn Đình Hoàng (MSSV: 20235086) & thành viên nhóm  
-> **Dữ liệu nguồn:** Toàn bộ số liệu trong tài liệu này được trích xuất trực tiếp từ kết quả thực nghiệm thật của repo (commit `896d11d`, bộ 1.602 bản đồ đã kiểm định A\*, Benchmark 10 seeds `docs/benchmark/statistical_report_10seeds.md`, đối chứng L26 `output/compare_l26/`, và Failure Analysis `docs/benchmark/failure_analysis_summary.json`).
+> **Dữ liệu nguồn:** Toàn bộ số liệu trong tài liệu này được trích xuất trực tiếp từ kết quả thực nghiệm thật của repo (bộ 1.602 bản đồ đã kiểm định A\*, Benchmark 10 seeds `docs/benchmark/statistical_report_10seeds.md`, đối chứng L26 `output/compare_l26/`, Failure Analysis `docs/benchmark/failure_analysis_summary.json`, Robustness Test `docs/benchmark/robustness_report.md`, và Sector LiDAR `docs/benchmark/sector_lidar_report.md`).
 
 ---
 
@@ -23,7 +23,7 @@
 - **Kết quả kiểm định (`scripts/preprocess_data.py --from-existing`):** **1.602/1.602 bản đồ** đi lọt khi mô phỏng bám đường A\* trong `RobotNavEnv`, **0 cờ lỗi**, **0 trùng lặp** giữa Train/Val/Test.
 
 ### 3. Phương pháp & Quá trình hoàn thiện hệ thống (Sửa lỗi L01–L34)
-Quá trình kiểm thử thực nghiệm sớm trên pipeline gốc phát hiện nhiều lỗi kỹ thuật nghiêm trọng làm `NEAT gốc` chỉ đạt **1%** ở Cấp 4. Nhóm đã kiểm định hệ thống bằng 14 unit test (`tests/test_fixes.py`) và test tái lập đa luồng (`tests/test_reproducible.py`), giải quyết triệt để các nhóm lỗi cốt lõi:
+Quá trình kiểm thử thực nghiệm sớm trên pipeline gốc phát hiện nhiều lỗi kỹ thuật nghiêm trọng làm `NEAT gốc` chỉ đạt **1%** ở Cấp 4. Nhóm đã kiểm định hệ thống bằng 16 unit test (`tests/test_fixes.py`) và test tái lập đa luồng (`tests/test_reproducible.py`), giải quyết triệt để các nhóm lỗi cốt lõi:
 1. **Dừng sớm & cấu hình tiến hóa (L01, L29–L32):** Tắt `no_fitness_termination`, tinh chỉnh đột biến cấu trúc (`conn_add=0.5`, `node_add=0.1`) và bước trọng số (`power=0.1`, `replace=0.01`), thống nhất hàm kích hoạt `tanh(2.5z)` giữa NEAT và GA (L24).
 2. **Chọn Champion khách quan (L02):** Thay vì chọn theo điểm huấn luyện/hybrid nhiễu trên 4–8 map, định kỳ mỗi 10 thế hệ đánh giá top-5 cá thể có fitness **thô** cao nhất trên toàn bộ **100 bản đồ validation** (25/cấp) để chọn `champion_genome.pkl`.
 3. **Geodesic Fitness Shaping (L26):** Thay khoảng cách chim bay (Euclid) bằng trường khoảng cách đường đi thật (Dijkstra 8 hướng trên lưới 5 cm, lưu đệm `.npy` theo hash hình học tại `output/geo_cache/`), kết hợp thưởng đích ($+10$), thưởng thời gian ($+5$), phạt va chạm ($-2$), phạt quay tại chỗ ($-1$), offset ($+3$), tối đa 28 điểm. Khi test, robot hoàn toàn không dùng trường geodesic.
@@ -113,8 +113,9 @@ Xem chi tiết tại [benchmark/robustness_report.md](benchmark/robustness_repor
 Xem chi tiết tại [benchmark/sector_lidar_report.md](benchmark/sector_lidar_report.md) và [benchmark/sector_lidar_barn_chart.png](benchmark/sector_lidar_barn_chart.png):
 - **Zero-Shot (chuyển từ 12 tia điểm sang 84 tia Sector Min-Pooling, không train lại):**
   - Mọi bộ điều khiển đều giảm mạnh va chạm trên BARN: **`NEAT M6 (demo)` giảm CR từ `52% → 4%`** (−48 pp); **`NEAT R0 (seed 7)` vọt BARN SR từ `34% → 52%` (+18 pp)** và **TB Cấp 1–4 từ `54.0% → 67.0%` (+13 pp)**!
-- **Huấn luyện trực tiếp với `--lidar-subrays 7` (`R0 Geodesic`, 50 thế hệ = 60.000 lượt, `seed=0`):**
-  - **BARN SR tăng gần gấp 3 lần: `12% → 34%` (+22 pp)** và **BARN CR giảm mạnh `76% → 54%` (−22 pp)**, chứng minh trực tiếp giả thuyết điểm mù $30^\circ$ trên BARN!
+- **Huấn luyện trực tiếp với `--lidar-subrays 7` (`R0 Geodesic`, `seed=0`):**
+  - **50 thế hệ (60.000 lượt):** **BARN SR tăng gần gấp 3 lần (`12% → 34%`, +22 pp)** và **BARN CR giảm mạnh (`76% → 54%`, −22 pp)**, nhưng ở 50 thế hệ Cấp 4 chưa kịp hội tụ (`0%`).
+  - **150 thế hệ đủ chuẩn (180.000 lượt, `R0 Sector 12×7`, `seed=0`):** Thắng **`R0 Point 12 tia (seed=0)`** trên **tất cả các tập test**: Cấp 1 `98% → 100%`, Cấp 2 `54% → 60%`, Cấp 3 `18% → 22%`, **Cấp 4 `32% → 40%` (+8 pp)**, BARN `16% → 18%` (CR chỉ **36%**), nâng **TB Cấp 1–4 từ `50.5% → 55.5%` (+5.0 pp)** (vượt TB 10 seeds của `R0 Point` là `51.7%`) với **tỉ lệ va chạm trung bình Cấp 1–4 chỉ 5.0%** và cấu trúc mạng vẫn siêu gọn (**5 nút, 14 kết nối bật**). Phần thất bại còn lại chuyển sang hết giờ (`timeout` BARN `46%`, L3 `72%`, L4 `52%`) do robot đi thận trọng hơn khi không còn điểm mù.
 
 ---
 
@@ -137,7 +138,7 @@ Xem chi tiết tại [benchmark/sector_lidar_report.md](benchmark/sector_lidar_r
 | **11** | **Phân tích Thất bại (Failure Mode Analysis)** | 3 ca lỗi điển hình từ champion thật: (1) điểm mù $30^\circ$ trên BARN (`barn_133`, CR 52%), (2) hết giờ hành lang dài Cấp 3 (`lvl3_seed_200033`, Timeout 62%), (3) dao động miệng bẫy chữ U Cấp 4 (`lvl4_seed_200005`, Timeout 46%). | `docs/benchmark/failure_analysis_3_cases.png` |
 | **12** | **Demo trực tiếp trên Pygame** | Chạy `scripts/demo.py` với champion M6 qua 4 cấp (3/4 bản đồ tới đích, vượt bẫy chữ U Cấp 4 sau 380 bước). Có sẵn `output/demo/demo.gif` dự phòng. | Live Pygame + backup `output/demo/demo.gif` |
 | **13** | **Đóng góp & Hạn chế** | Tổng kết 3 đóng góp kỹ thuật–thực nghiệm và 3 hạn chế trung thực (12 tia điểm, điều khiển phản xạ thiếu bản đồ cục bộ, phương sai giữa các seed NEAT). | Bảng tóm tắt 2 cột |
-| **14** | **Hướng phát triển (Future Work) & Kết luận** | (1) Sector Min-Pooling LiDAR (72–120 tia gom 12–24 vùng) triệt tiêu điểm mù BARN; (2) Robustness Test nhiễu Sim-to-Real (5% LiDAR + 2% trượt bánh); (3) Vật cản di động & Hybrid NEAT + RL fine-tuning. | Sơ đồ roadmap 3 bước |
+| **14** | **Hướng phát triển (Future Work) & Kết luận** | Đã triển khai thử nghiệm Robustness Test Sim-to-Real (giữ >98% SR) & Sector Min-Pooling LiDAR (150 thế hệ đạt TB 55.5%, Cấp 4 40%, CR 5%). Hướng mở rộng tiếp: (1) Benchmark 10 seeds cho Sector LiDAR & tối ưu tốc độ giảm timeout; (2) Vật cản di động; (3) Hybrid NEAT + RL fine-tuning. | Bảng Robustness + Sector LiDAR + roadmap 3 bước |
 
 ### 5 Slide Backup Q&A (đặt sau Slide 14 — nhảy tới ngay khi giám khảo hỏi)
 - **Backup 1:** Cơ chế **Innovation Number** & Speciation trong NEAT (chống Competing Conventions).
@@ -160,7 +161,7 @@ Xem chi tiết tại [benchmark/sector_lidar_report.md](benchmark/sector_lidar_r
 > **Trả lời:** *"Thưa Thầy/Cô, hoàn toàn không gian lận vì đây là kỹ thuật **Privileged Training / Reward Shaping** chuẩn mực trong Robotics và Reinforcement Learning. Trường geodesic chỉ dùng để chấm điểm fitness trong lúc huấn luyện nhằm dẫn hướng tiến hóa đúng đường đi thật; còn **mạng nơ-ron điều khiển khi chạy (inference) và khi chấm trên 250 bản đồ Test + BARN hoàn toàn không nhận bất kỳ thông tin bản đồ nào**, vẫn chỉ đọc 12 tia LiDAR cục bộ và góc tới đích."*
 
 ### Câu 4: *"Tại sao SR trên tập BARN chỉ đạt ~21–34%, thấp hơn nhiều so với các robot chuẩn trên BARN (>80%)?"*
-> **Trả lời:** *"Thưa Thầy/Cô, có 2 khác biệt cốt lõi: (1) Robot chuẩn trên BARN (DWA/TEB/A\*) vừa có LiDAR 720 tia vừa có **SLAM/costmap tích lũy bản đồ toàn cục + bộ lập kế hoạch đường đi**, còn mạng NEAT của nhóm là điều khiển **phản xạ thuần túy < 20 kết nối** không bản đồ; (2) Phân tích thất bại (Slide 11) cho thấy 52% thất bại trên BARN là va chạm do dùng **12 tia điểm cách nhau $30^\circ$**: ở khoảng cách $0{,}5\text{ m}$ khe mù rộng $0{,}26\text{ m}$, làm lọt trụ BARN $0{,}15\text{ m}$ (các ca hỏng có khe hẹp trung vị $0{,}395\text{ m}$ vs $0{,}525\text{ m}$ của ca đạt). Giải pháp khắc phục trực tiếp ở bước phát triển tiếp theo là **Sector Min-Pooling** (quét 72–120 tia rồi lấy min vào 12 vùng góc), giữ nguyên 15 đầu vào cho NEAT nhưng xóa điểm mù."*
+> **Trả lời:** *"Thưa Thầy/Cô, có 2 khác biệt cốt lõi: (1) Robot chuẩn trên BARN (DWA/TEB/A\*) vừa có LiDAR 720 tia vừa có **SLAM/costmap tích lũy bản đồ toàn cục + bộ lập kế hoạch đường đi**, còn mạng NEAT của nhóm là điều khiển **phản xạ thuần túy < 20 kết nối** không bản đồ; (2) Phân tích thất bại (Slide 11) cho thấy 52% thất bại trên BARN là va chạm do dùng **12 tia điểm cách nhau $30^\circ$**: ở khoảng cách $0{,}5\text{ m}$ khe mù rộng $0{,}26\text{ m}$, làm lọt trụ BARN $0{,}15\text{ m}$ (các ca hỏng có khe hẹp trung vị $0{,}395\text{ m}$ vs $0{,}525\text{ m}$ của ca đạt). Nhóm đã kiểm chứng giải pháp **Sector Min-Pooling** (84 tia gom 12 vùng, giữ nguyên 15 đầu vào): chạy zero-shot kéo CR của `M6 demo` từ `52% → 4%` và đẩy `R0 seed 7` từ `34% → 52%` BARN; còn khi huấn luyện lại đủ 150 thế hệ (`seed=0`), TB Cấp 1–4 tăng từ `50,5% → 55,5%` (Cấp 4 tăng `32% → 40%`), CR trung bình Cấp 1–4 chỉ còn `5%` và BARN CR còn `36%` với mạng chỉ 5 nút, 14 kết nối."*
 
 ### Câu 5: *"Tại sao không chạy trên mô phỏng 3D Gazebo hoặc robot thật mà chỉ dùng 2D?"*
 > **Trả lời:** *"Thưa Thầy/Cô, bài toán điều hướng mặt phẳng là bài toán 2D kinh điển và một thực nghiệm tiến hóa có kiểm định thống kê 10 seeds đòi hỏi hàng triệu lượt mô phỏng (riêng 30 lượt cốt lõi của nhóm đã là **5,4 triệu lượt**). Mô phỏng 2D Vectorized đạt $>20.000$ FPS trên CPU giúp hoàn thành kiểm định trong vài giờ thay vì hàng tháng trên Gazebo, trong khi vẫn kiểm chứng tính chuyển miền bằng 50 bản đồ thực tế BARN tỉ lệ 1:1."*
