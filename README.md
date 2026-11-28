@@ -2,7 +2,7 @@
 
 > **Học phần**: Tính toán tiến hóa (Evolutionary Computation) — IT4906  
 > **Đề tài**: Điều hướng robot tự hành trong môi trường có vật cản bằng Neuroevolution (NEAT)  
-> **Nhóm 3**: Nguyễn Đình Hoàng (MSSV: 20235086) & thành viên nhóm
+> **Nhóm 3**: Nguyễn Đình Hoàng, Nguyễn Quốc Anh, Nguyễn Hoàng Duy, Lương Xuân Tú
 
 ---
 

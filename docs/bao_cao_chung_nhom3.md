@@ -2,7 +2,7 @@
 
 > **Học phần:** Tính toán tiến hóa (Evolutionary Computation) — IT4906 · Đại học Bách khoa Hà Nội  
 > **Đề tài:** Điều hướng robot tự hành trong môi trường có vật cản bằng Neuroevolution (NEAT)  
-> **Nhóm thực hiện:** Nhóm 3 — Nguyễn Đình Hoàng (20235086) & thành viên nhóm  
+> **Nhóm thực hiện:** Nhóm 3 — Nguyễn Đình Hoàng, Nguyễn Quốc Anh, Nguyễn Hoàng Duy, Lương Xuân Tú  
 > **Phạm vi tài liệu:** Hợp nhất toàn bộ kết quả nghiên cứu, giải thích sâu các phương pháp kỹ thuật (dành cho người thuyết trình đọc hiểu và trả lời phản biện), cùng dàn ý & lời dẫn chi tiết cho bộ slide báo cáo tiến độ (`docs/Slide_BaoCao_TienDo_Nhom3_HUST.pptx`).
 
 ---
@@ -270,28 +270,24 @@ Từ phát hiện điểm mù LiDAR ở Giai đoạn 1, Nhóm 3 tiến hành 2 b
 
 ---
 
-## PHẦN 4 — DÀN Ý 16 SLIDE BÁO CÁO TIẾN ĐỘ & LỜI DẪN THUYẾT TRÌNH
+## PHẦN 4 — DÀN Ý 12 SLIDE CHÍNH + 3 SLIDE PHỤ LỤC (BẢN TINH GỌN 8–10 PHÚT)
 
-Bộ slide được dựng đúng theo **template chính thức Đại học Bách khoa Hà Nội (HUST)** của `Slide_NEAT.pptx.pdf` (khổ 4:3, dải tiêu đề đỏ đô `#B41826`, bìa chấm bi HUST, chân trang logo HUST) tại file `docs/Slide_BaoCao_TienDo_Nhom3_HUST.pptx`.
+Bộ slide được dựng đúng theo **template chính thức Đại học Bách khoa Hà Nội (HUST)** của `Slide_NEAT.pptx.pdf` (khổ 4:3, chữ đen `#000000`, tiêu đề mục `14pt`, nội dung & bảng `12pt`, số liệu tốt tô **xanh lá đậm**) tại file `docs/Slide_BaoCao_TienDo_Nhom3_HUST.pptx`.
 
-| Slide | Tiêu đề Slide | Nội dung hiển thị chính | Gợi ý lời dẫn cho người thuyết trình (~45–60s/slide) |
+| Slide | Tiêu đề Slide | Nội dung hiển thị chính (ngắn gọn, dễ nhìn) | Gợi ý lời dẫn (~35–45s/slide) |
 | :---: | :--- | :--- | :--- |
-| **1** | **Bìa HUST** | Bìa chính thức HUST (`ONE LOVE. ONE FUTURE.`) | Chào hội đồng, giới thiệu tên học phần IT4906 và Nhóm 3. |
-| **2** | **Trang tiêu đề Báo cáo Tiến độ** | Đề tài, Nhóm 3, thời điểm cập nhật, 2 giai đoạn hợp nhất | Giới thiệu hôm nay nhóm báo cáo tiến độ thực nghiệm đầy đủ sau khi đã hoàn thiện toàn bộ pipeline, kiểm định thống kê và nâng cấp robot thực tế. |
-| **3** | **Nội dung trình bày** | 6 mục đánh số đỏ HUST giống slide cũ | Điểm nhanh bố cục 6 phần (~12–15 phút). |
-| **4** | **Tiến độ tổng thể so với Slide đề xuất** | Bảng tóm tắt: Đã hoàn thành / Mở rộng vượt kế hoạch / Đang làm tiếp | Nhấn mạnh nhóm bám sát 100% 3 câu hỏi Q1–Q3, bổ sung 10 seeds, nhiễu Gauss, Failure Analysis, đồng thời mở rộng thêm GPU và TurtleBot3 Waffle Pi. |
-| **5** | **Hệ thống NEAT, Geodesic Fitness & Sửa lỗi L01–L34** | Sơ đồ luồng kỹ thuật + 5 sửa lỗi lớn (L01, L02, L24, L26, L27) | Giải thích ngắn gọn vì sao bản đầu chỉ đạt 0–1% Cấp 4 và cách Geodesic Shaping (Privileged Training — không gian lận lúc test) giúp gỡ bẫy đánh lừa. |
-| **6** | **Bộ dữ liệu 1.602 Bản đồ & Kiểm định chất lượng** | 4 cấp tự sinh + BARN + Lehman; ảnh `01_ban_do_tu_sinh_theo_cap.png`; 1.602/1.602 qua A\* | Nhấn mạnh tường Cấp 3 đã sửa dày 0,20 m nối liền biên, tách tập riêng `maps_barn` 150/50/100 cho thí nghiệm học trực tiếp BARN. |
-| **7** | **Giai đoạn 1 — Trả lời Q2: Lehman Maze (20 seeds) & Đối chứng L26** | Bảng Lehman 20/20 vs 0/20 + Bảng Euclid 0% → Novelty 4% → Geodesic 18% | Đây là điểm cộng lớn: vừa chứng minh code Novelty Search chuẩn 100% trên bài báo gốc, vừa giải thích vì sao Geodesic làm giảm tính đánh lừa trên bài 4 cấp. |
-| **8** | **Giai đoạn 1 — Benchmark 10 Seeds & Ablation Study** | Chèn trực tiếp biểu đồ cột `docs/benchmark/benchmark_10seeds_SR.png` + bảng tóm tắt kích thước mạng | Trình bày bức tranh toàn cảnh 11 cấu hình ở ngân sách 180.000 lượt; nhấn mạnh mọi thuật toán tiến hóa đều bỏ xa Rule B4 và APF B5. |
-| **9** | **Kiểm định Thống kê Mann–Whitney U ($n = 10$ vs $10$)** | Bảng $p_{\text{MWU}}, p_{\text{Holm}}, p_{\text{Perm}}, r$ + 2 ảnh Boxplot (Cấp 4 & BARN Zero-Shot) | Đọc rõ phát hiện trung thực: GA thắng trong phân phối Cấp 4 ($p_{\text{Holm}}=0{,}0044$), nhưng **NEAT R0 thắng ngược trên BARN Zero-Shot (+8 pp, $p_{\text{Perm}}=0{,}0447$) với mạng gọn gấp ~9 lần**. |
-| **10** | **Kiểm thử Độ bền Nhiễu Sim-to-Real (Decision #31)** | Chèn ảnh `docs/benchmark/robustness_chart.png` + bảng giữ >98% SR ở 5% LiDAR / 2% trượt bánh | Khẳng định hoàn thành mục "nhiễu Gauss" của slide đề xuất; mạng NEAT siêu gọn rất bền với nhiễu cảm biến. |
-| **11** | **Phân tích Thất bại (Failure Mode Analysis)** | Chèn trực tiếp ảnh 3 khung `docs/benchmark/failure_analysis_3_cases.png` + 3 kết luận định lượng | Dẫn chuyện cực mượt sang Giai đoạn 2: 52% thất bại BARN là do điểm mù 12 tia $30^\circ$ làm lọt trụ $0{,}15\text{ m}$ → thôi thúc cải tiến cảm biến & robot! |
-| **12** | **Giai đoạn 2 — Cảm biến Hình quạt, TurtleBot3 Waffle Pi & Tăng tốc GPU** | Giải thích trực quan `cast_sectors()` giải tích + động học $(v, \omega)$ OpenCR + bảng tốc độ GPU (157 s → 3,1 s, ~50×, 0 lệch bit) | Trình bày chiều sâu kỹ thuật: cảm biến hình quạt xóa hoàn toàn điểm mù, Waffle mô phỏng sát robot thật, và GPU CuPy (`--fmad=false`) giữ nguyên kết quả từng bit. |
-| **13** | **Kết quả Cải tiến: Sector LiDAR 150g & TurtleBot3 Waffle Pi (P1, P2)** | Chèn ảnh `benchmark_waffle_SR.png` + bảng số nổi bật (`Sector 150g` 55,5% CR 5%; Waffle P2 `M5` 63,8%, P1 `R0` 66,7%, `GA(e)` 75,3%) | Nhấn mạnh cú nhảy vọt từ ~51% → **63,8%** Cấp 1–4 và **66,7–75,3%** BARN; đồng thời nêu nhận xét hay về 12 quạt vs 32 quạt (NEAT thích 15-D, GA thích 35-D). |
-| **14** | **Trả lời tổng kết 3 Câu hỏi Nghiên cứu (Q1, Q2, Q3)** | 3 hộp tóm tắt sắc nét Q1, Q2, Q3 có số liệu và $p$-value | Đúc kết lại toàn bộ giá trị khoa học để hội đồng dễ chấm điểm theo đúng mục tiêu đề cương. |
-| **15** | **Kế hoạch hoàn thiện & Hướng mở rộng (DUnE 3D)** | 4 đầu việc cuối: (1) Merge code 2 nhánh; (2) Chạy đủ 10 seeds Waffle trên RTX 4050; (3) Robustness & Failure Analysis trên Waffle; (4) Tinh chỉnh sang DUnE 3D (đã dựng xong Docker) | Cho thấy nhóm nắm rõ hạn chế hiện tại (Waffle mới 3 seeds) và có lộ trình hoàn thành cực kỳ khả thi. |
-| **16** | **Cảm ơn & Trao đổi** | Bố cục kết HUST (dải đỏ trái) + 3 câu hỏi xin góp ý hội đồng + lệnh Demo trực tiếp | Chuyển sang phần chạy demo Pygame (`scripts/demo.py` hoặc backup `output/demo/demo.gif`) và trả lời Q&A. |
+| **1–2** | **Bìa HUST & Tiêu đề Nhóm 3** | Đề tài + 4 thành viên: Nguyễn Đình Hoàng, Nguyễn Quốc Anh, Nguyễn Hoàng Duy, Lương Xuân Tú | Chào hội đồng, giới thiệu tên đề tài và 4 thành viên Nhóm 3. |
+| **3** | **Tiến độ so với Slide đề xuất** | Bảng 5 dòng trạng thái (tô xanh mục Hoàn thành / Vượt mức) + 2 ô Giai đoạn 1 → 2 | Điểm nhanh đã hoàn thành toàn bộ cam kết Q1–Q3 & mở rộng thêm Waffle Pi, GPU 50×. |
+| **4** | **Phương pháp cốt lõi & 3 Sửa lỗi bước ngoặt** | 3 cột ngắn gọn: NEAT tối giản · Geodesic Fitness · L02/L24/L27 + dòng xác nhận test 100% | Giải thích nhanh Geodesic không gian lận lúc test và 3 sửa lỗi quyết định. |
+| **5** | **Bộ dữ liệu 1.602 Bản đồ & Kiểm định A\*** | Hình 4 cấp + 2 KPI xanh (`1.602/1.602` qua A\*, `0 lỗi · 0 trùng`) + 5 gạch ngắn | Nhấn mạnh tường Cấp 3 dày 0,20 m và bộ chia mới `maps_barn` cho P1. |
+| **6** | **Giai đoạn 1 — Toàn cảnh Benchmark 10 Seeds** | Biểu đồ lớn `benchmark_10seeds_SR.png` + 3 ô KPI (10 seeds, **BARN 21% > 13% & gọn ~9×**, vượt Rule/APF) | Nêu tổng quan 11 cấu hình ở ngân sách 180k lượt. |
+| **7** | **Kiểm định 10 Seeds: Cấp 4 vs BARN Zero-Shot** | 2 ảnh Boxplot lớn cạnh nhau + 2 kết luận 1 dòng (`GA > NEAT` Cấp 4 vs **`NEAT > GA +8 pp`** BARN) | Chỉ thẳng vào 2 hình Boxplot để nhấn mạnh đánh đổi quá khớp vs tổng quát hóa. |
+| **8** | **Phân tích Thất bại — Vì sao BARN còn thấp?** | Hình 3 quỹ đạo lỗi lớn + 3 nhãn 2 dòng (BARN 52% điểm mù $30^\circ$, Cấp 3/4 hết giờ) | Dẫn mượt sang Giai đoạn 2: phải xóa điểm mù LiDAR $30^\circ$. |
+| **9** | **Giai đoạn 2 — Cảm biến Hình quạt, Waffle Pi & GPU** | 3 cột chữ to 12pt: Hình quạt giải tích · Waffle Pi OpenCR · GPU CuPy **50×, 0 lệch bit** | Nhấn mạnh tính thực tế Robotics và tăng tốc GPU trùng từng bit. |
+| **10** | **Kết quả Giai đoạn 2 — Sector LiDAR & Waffle Pi** | Biểu đồ lớn `benchmark_waffle_SR.png` + bảng 4 dòng tô xanh số tốt (`M5 63,8%`, `R0 66,7%`, `BARN 0-Shot 28,7%`) | Trình bày bước nhảy vọt SR & nói trung thực Waffle mới 3 seeds. |
+| **11** | **Tổng kết Q1–Q3 & Kế hoạch chốt cuối kỳ** | 3 dòng chốt Q1/Q2/Q3 + 3 thẻ tiến độ cuối (Merge xong → 10 seeds Waffle GPU → Báo cáo & DUnE 3D) | Chốt gọn giá trị khoa học và kế hoạch hoàn thiện trước bảo vệ cuối kỳ. |
+| **12** | **Cảm ơn & Demo trực tiếp** | Trang kết HUST + 2 câu xin góp ý + lệnh demo `scripts/demo.py` / `demo.gif` | Chuyển sang chạy demo trực quan và Q&A. |
+| **B1–B3** | **3 Slide Phụ lục Q&A** *(sau trang Cảm ơn)* | **B1:** Lehman 20/20 & Đối chứng L26 · **B2:** Bảng kiểm định 10 seeds đầy đủ · **B3:** Biểu đồ Robustness nhiễu 5%/2% (>98%) | Chỉ bấm mở khi Thầy/Cô hỏi sâu về Q2, p-value hoặc nhiễu cảm biến. |
 
 ---
 
